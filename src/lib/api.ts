@@ -39,7 +39,7 @@ import { buildFallbackMilestones } from './fallback-progress';
 import { buildFallbackUnits } from './fallback-units';
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:4000/api';
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'https://aurelia-estates-ltd-server.vercel.app/api';
 
 export class ApiClientError extends Error {
   constructor(
