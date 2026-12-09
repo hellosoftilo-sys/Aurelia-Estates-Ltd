@@ -37,9 +37,17 @@ export function PropertyGallery({
   const activeSrc = resolveAssetUrl(images[activeIndex] ?? images[0]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-sm border border-stone-border bg-white p-1">
+    <div className="space-y-3">
+      <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-stone-border bg-obsidian shadow-sm">
+        <img
+          src={activeSrc}
+          alt={`${title} ${category.toLowerCase()}`}
+          onClick={() => setLightboxOpen(true)}
+          className="h-full w-full cursor-pointer object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+        />
+
+        {/* Overlaid Exterior / Interior Switcher */}
+        <div className="absolute left-3.5 top-3.5 inline-flex rounded-sm border border-white/15 bg-obsidian/80 p-1 backdrop-blur-md">
           {hasExterior ? (
             <button
               type="button"
@@ -48,10 +56,10 @@ export function PropertyGallery({
                 setActiveIndex(0);
               }}
               className={cn(
-                'rounded-sm px-4 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer',
+                'rounded-sm px-3 py-1 text-[11px] font-medium uppercase tracking-wider transition-colors cursor-pointer',
                 category === 'EXTERIOR'
-                  ? 'bg-obsidian text-ivory'
-                  : 'text-stone-text hover:text-obsidian',
+                  ? 'bg-gold text-obsidian'
+                  : 'text-ivory/80 hover:text-ivory',
               )}
             >
               Exterior ({exteriorImages.length})
@@ -65,10 +73,10 @@ export function PropertyGallery({
                 setActiveIndex(0);
               }}
               className={cn(
-                'rounded-sm px-4 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer',
+                'rounded-sm px-3 py-1 text-[11px] font-medium uppercase tracking-wider transition-colors cursor-pointer',
                 category === 'INTERIOR'
-                  ? 'bg-obsidian text-ivory'
-                  : 'text-stone-text hover:text-obsidian',
+                  ? 'bg-gold text-obsidian'
+                  : 'text-ivory/80 hover:text-ivory',
               )}
             >
               Interior ({interiorImages.length})
@@ -76,29 +84,19 @@ export function PropertyGallery({
           ) : null}
         </div>
 
+        {/* Overlaid Full View Button */}
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-stone-text hover:text-obsidian cursor-pointer"
+          className="absolute right-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-obsidian/80 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-ivory backdrop-blur-md transition-colors hover:bg-obsidian cursor-pointer"
         >
-          <Expand className="h-3.5 w-3.5" />
-          Full View
+          <Expand className="h-3.5 w-3.5 text-gold-light" />
+          <span className="hidden sm:inline">Full View</span>
         </button>
       </div>
 
-      <div
-        onClick={() => setLightboxOpen(true)}
-        className="group relative aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-sm border border-stone-border bg-obsidian"
-      >
-        <img
-          src={activeSrc}
-          alt={`${title} ${category.toLowerCase()}`}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-        />
-      </div>
-
       {images.length > 1 ? (
-        <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
+        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
           {images.map((img, idx) => (
             <button
               key={`${img}-${idx}`}

@@ -2,8 +2,11 @@ import type {
   AdminUser,
   ApiResponse,
   CompanyInfo,
+  ConstructionMilestone,
+  CreateConstructionMilestonePayload,
   CreateInquiryPayload,
   CreatePropertyPayload,
+  CreatePropertyUnitPayload,
   Inquiry,
   InquiryListResponse,
   InquiryStatus,
@@ -11,13 +14,20 @@ import type {
   LoginResponse,
   PaginatedResult,
   Property,
+  PropertyProgressResponse,
   PropertyQueryParams,
+  PropertyUnit,
+  PropertyUnitsResponse,
   UpdateCompanyInfoDtoLike,
+  UpdateConstructionMilestonePayload,
   UpdateInquiryStatusPayload,
   UpdatePropertyPayload,
+  UpdatePropertyUnitPayload,
   UploadedFileResult,
 } from '@/types';
 import { FALLBACK_COMPANY_INFO, FALLBACK_PROPERTIES } from './constants';
+import { buildFallbackMilestones } from './fallback-progress';
+import { buildFallbackUnits } from './fallback-units';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:4000/api';
@@ -156,7 +166,64 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
   try {
     return await apiFetch<Property>(`/properties/${encodeURIComponent(slug)}`);
   } catch {
-    return FALLBACK_PROPERTIES.find((p) => p.slug === slug || p.id === slug) ?? null;
+    const found = FALLBACK_PROPERTIES.find((p) => p.slug === slug || p.id === slug);
+    if (!found) return null;
+    return {
+      ...found,
+      units: buildFallbackUnits(found),
+      constructionMilestones: buildFallbackMilestones(found),
+    };
+  }
+}
+
+function scoreRelatedProperty(current: Property, candidate: Property): number {
+  let score = 0;
+  if (candidate.type === current.type) score += 50;
+  if (candidate.location.toLowerCase() === current.location.toLowerCase()) score += 25;
+  if (candidate.status === current.status) score += 15;
+  if (
+    current.pricePerSqft &&
+    candidate.pricePerSqft &&
+    Math.abs(candidate.pricePerSqft - current.pricePerSqft) / current.pricePerSqft <= 0.25
+  ) {
+    score += 10;
+  }
+  if (candidate.isFeatured) score += 5;
+  return score;
+}
+
+export async function getRelatedProperties(property: Property): Promise<Property[]> {
+  try {
+    return await apiFetch<Property[]>(
+      `/properties/${encodeURIComponent(property.slug)}/related`,
+    );
+  } catch {
+    return FALLBACK_PROPERTIES.filter((p) => p.id !== property.id && p.slug !== property.slug)
+      .map((candidate) => ({
+        candidate,
+        score: scoreRelatedProperty(property, candidate),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((entry) => entry.candidate);
+  }
+}
+
+export async function getPropertyUnits(slugOrId: string): Promise<PropertyUnitsResponse> {
+  try {
+    return await apiFetch<PropertyUnitsResponse>(`/properties/${encodeURIComponent(slugOrId)}/units`);
+  } catch {
+    const found = FALLBACK_PROPERTIES.find((p) => p.slug === slugOrId || p.id === slugOrId);
+    const units = found ? buildFallbackUnits(found) : [];
+    return {
+      units,
+      summary: {
+        total: units.length,
+        available: units.filter((u) => u.status === 'AVAILABLE').length,
+        reserved: units.filter((u) => u.status === 'RESERVED').length,
+        sold: units.filter((u) => u.status === 'SOLD').length,
+      },
+    };
   }
 }
 
@@ -221,6 +288,111 @@ export async function deleteProperty(id: string, token: string): Promise<{ delet
     method: 'DELETE',
     token,
   });
+}
+
+export async function createPropertyUnit(
+  propertyId: string,
+  payload: CreatePropertyUnitPayload,
+  token: string,
+): Promise<PropertyUnit> {
+  return apiFetch<PropertyUnit>(`/properties/${encodeURIComponent(propertyId)}/units`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function updatePropertyUnit(
+  propertyId: string,
+  unitId: string,
+  payload: UpdatePropertyUnitPayload,
+  token: string,
+): Promise<PropertyUnit> {
+  return apiFetch<PropertyUnit>(
+    `/properties/${encodeURIComponent(propertyId)}/units/${encodeURIComponent(unitId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      token,
+    },
+  );
+}
+
+export async function deletePropertyUnit(
+  propertyId: string,
+  unitId: string,
+  token: string,
+): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(
+    `/properties/${encodeURIComponent(propertyId)}/units/${encodeURIComponent(unitId)}`,
+    {
+      method: 'DELETE',
+      token,
+    },
+  );
+}
+
+export async function getPropertyProgress(slugOrId: string): Promise<PropertyProgressResponse> {
+  try {
+    return await apiFetch<PropertyProgressResponse>(
+      `/properties/${encodeURIComponent(slugOrId)}/progress`,
+    );
+  } catch {
+    const found = FALLBACK_PROPERTIES.find((p) => p.slug === slugOrId || p.id === slugOrId);
+    const milestones = found ? buildFallbackMilestones(found) : [];
+    const overallPercentage =
+      milestones.length > 0
+        ? Math.round(
+            milestones.reduce((sum, item) => sum + item.percentage, 0) / milestones.length,
+          )
+        : 0;
+    return { milestones, overallPercentage };
+  }
+}
+
+export async function createPropertyMilestone(
+  propertyId: string,
+  payload: CreateConstructionMilestonePayload,
+  token: string,
+): Promise<ConstructionMilestone> {
+  return apiFetch<ConstructionMilestone>(
+    `/properties/${encodeURIComponent(propertyId)}/progress`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      token,
+    },
+  );
+}
+
+export async function updatePropertyMilestone(
+  propertyId: string,
+  milestoneId: string,
+  payload: UpdateConstructionMilestonePayload,
+  token: string,
+): Promise<ConstructionMilestone> {
+  return apiFetch<ConstructionMilestone>(
+    `/properties/${encodeURIComponent(propertyId)}/progress/${encodeURIComponent(milestoneId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      token,
+    },
+  );
+}
+
+export async function deletePropertyMilestone(
+  propertyId: string,
+  milestoneId: string,
+  token: string,
+): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(
+    `/properties/${encodeURIComponent(propertyId)}/progress/${encodeURIComponent(milestoneId)}`,
+    {
+      method: 'DELETE',
+      token,
+    },
+  );
 }
 
 export async function getAdminInquiries(

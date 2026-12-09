@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil, Star, Trash2 } from 'lucide-react';
+import { Layers, Pencil, Star, Trash2, TrendingUp } from 'lucide-react';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { STATUS_LABELS, TYPE_LABELS } from '@/lib/constants';
@@ -17,6 +17,8 @@ const STATUS_VARIANTS: Record<PropertyStatus, BadgeVariant> = {
 interface PropertyTableProps {
   properties: Property[];
   onEdit: (property: Property) => void;
+  onManageUnits: (property: Property) => void;
+  onManageProgress: (property: Property) => void;
   onToggleFeatured: (property: Property) => void;
   onDelete: (property: Property) => void;
 }
@@ -24,6 +26,8 @@ interface PropertyTableProps {
 export function PropertyTable({
   properties,
   onEdit,
+  onManageUnits,
+  onManageProgress,
   onToggleFeatured,
   onDelete,
 }: PropertyTableProps) {
@@ -79,6 +83,24 @@ export function PropertyTable({
               </td>
               <td className="px-5 py-4 text-right">
                 <div className="inline-flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onManageUnits(property)}
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    Units
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onManageProgress(property)}
+                  >
+                    <TrendingUp className="h-3.5 w-3.5" />
+                    Progress
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"

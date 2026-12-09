@@ -3,8 +3,10 @@
 import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AdminGuard } from '@/components/admin/AdminGuard';
+import { ProgressManagerModal } from '@/components/admin/ProgressManagerModal';
 import { PropertyFormModal } from '@/components/admin/PropertyFormModal';
 import { PropertyTable } from '@/components/admin/PropertyTable';
+import { UnitManagerModal } from '@/components/admin/UnitManagerModal';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
@@ -22,6 +24,8 @@ function PropertiesManager({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [unitsProperty, setUnitsProperty] = useState<Property | null>(null);
+  const [progressProperty, setProgressProperty] = useState<Property | null>(null);
 
   const loadProperties = useCallback(async () => {
     setLoading(true);
@@ -102,6 +106,8 @@ function PropertiesManager({ token }: { token: string }) {
             setEditingProperty(prop);
             setModalOpen(true);
           }}
+          onManageUnits={(prop) => setUnitsProperty(prop)}
+          onManageProgress={(prop) => setProgressProperty(prop)}
           onToggleFeatured={handleToggleFeatured}
           onDelete={handleDelete}
         />
@@ -113,6 +119,20 @@ function PropertiesManager({ token }: { token: string }) {
         token={token}
         initialProperty={editingProperty}
         onSubmit={handleSave}
+      />
+
+      <UnitManagerModal
+        isOpen={Boolean(unitsProperty)}
+        onClose={() => setUnitsProperty(null)}
+        property={unitsProperty}
+        token={token}
+      />
+
+      <ProgressManagerModal
+        isOpen={Boolean(progressProperty)}
+        onClose={() => setProgressProperty(null)}
+        property={progressProperty}
+        token={token}
       />
     </div>
   );

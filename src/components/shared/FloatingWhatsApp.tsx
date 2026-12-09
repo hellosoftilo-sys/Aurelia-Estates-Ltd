@@ -1,4 +1,7 @@
+'use client';
+
 import { MessageCircle, PhoneCall } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { buildWhatsAppUrl } from '@/lib/formatters';
 
 interface FloatingWhatsAppProps {
@@ -12,6 +15,13 @@ export function FloatingWhatsApp({
   whatsappNumber,
   companyName,
 }: FloatingWhatsAppProps) {
+  const pathname = usePathname();
+  const isPropertyDetails =
+    pathname.startsWith('/properties/') && pathname !== '/properties';
+
+  // Property details pages already provide dedicated advisory CTAs without overlapping panels
+  if (isPropertyDetails) return null;
+
   const whatsappHref = buildWhatsAppUrl(
     whatsappNumber,
     `Hello ${companyName}, I would like to inquire about your luxury properties.`,

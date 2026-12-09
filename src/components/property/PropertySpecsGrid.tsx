@@ -11,13 +11,15 @@ import {
 } from 'lucide-react';
 import { STATUS_LABELS, TYPE_LABELS } from '@/lib/constants';
 import { formatPricePerSqft } from '@/lib/formatters';
+import { cn } from '@/lib/utils';
 import type { Property } from '@/types';
 
 interface PropertySpecsGridProps {
   property: Property;
+  columns?: 2 | 3;
 }
 
-export function PropertySpecsGrid({ property }: PropertySpecsGridProps) {
+export function PropertySpecsGrid({ property, columns = 3 }: PropertySpecsGridProps) {
   const specs = [
     { icon: MapPin, label: 'Location', value: property.location },
     { icon: Building, label: 'Category', value: TYPE_LABELS[property.type] },
@@ -40,7 +42,12 @@ export function PropertySpecsGrid({ property }: PropertySpecsGridProps) {
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      className={cn(
+        'grid gap-3.5 sm:grid-cols-2',
+        columns === 3 && 'lg:grid-cols-3',
+      )}
+    >
       {specs.map((spec) => {
         const Icon = spec.icon;
         return (

@@ -1,4 +1,4 @@
-import type { CompanyInfo, InquiryStatus, Property, PropertyStatus, PropertyType } from '@/types';
+import type { CompanyInfo, InquiryStatus, Property, PropertyStatus, PropertyType, UnitStatus } from '@/types';
 
 export const STATUS_LABELS: Record<PropertyStatus, string> = {
   ONGOING: 'Ongoing',
@@ -16,6 +16,12 @@ export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = {
   NEW: 'New',
   CONTACTED: 'Contacted',
   CLOSED: 'Closed',
+};
+
+export const UNIT_STATUS_LABELS: Record<UnitStatus, string> = {
+  AVAILABLE: 'Available',
+  RESERVED: 'Reserved',
+  SOLD: 'Sold',
 };
 
 export const PROPERTY_STATUS_OPTIONS: Array<{ value: PropertyStatus; label: string }> = [
