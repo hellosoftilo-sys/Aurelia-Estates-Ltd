@@ -1,5 +1,5 @@
 import type { Invoice, InvoiceStatus } from './invoice';
-import type { PropertyStatus, PropertyType } from './property';
+import type { PropertyStatus, PropertyType, PropertyUnit } from './property';
 
 export type InquiryStatus = 'NEW' | 'VISIT_SCHEDULED' | 'NEGOTIATION' | 'BOOKED' | 'CLOSED';
 export type LeadPriority = 'HIGH' | 'MEDIUM' | 'LOW';
@@ -44,6 +44,7 @@ export interface Inquiry {
 
 export interface InquiryDetail extends Omit<Inquiry, 'invoices'> {
   invoices: Invoice[];
+  allocatedUnit?: PropertyUnit | null;
 }
 
 export interface InquiryCounts {

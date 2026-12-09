@@ -1,16 +1,18 @@
 'use client';
 
-import { ArrowLeft, FileText, Mail, MessageCircle, Phone, Trash2, UserCheck } from 'lucide-react';
+import { ArrowLeft, Award, Building2, FileText, MessageCircle, Phone, Trash2, User } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { AdminGuard } from '@/components/admin/AdminGuard';
+import { AllotmentLetterModal } from '@/components/admin/AllotmentLetterModal';
 import { InvoiceFormModal } from '@/components/admin/InvoiceFormModal';
 import { InvoicePreviewModal } from '@/components/admin/InvoicePreviewModal';
 import { LeadInvoiceSection } from '@/components/admin/LeadInvoiceSection';
 import { LeadProfilePanel } from '@/components/admin/LeadProfilePanel';
+import { MoneyReceiptModal } from '@/components/admin/MoneyReceiptModal';
 import { RecordPaymentModal } from '@/components/admin/RecordPaymentModal';
-import { Badge, type BadgeVariant } from '@/components/ui/Badge';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import {
   createInvoice,
@@ -22,11 +24,7 @@ import {
   updateInquiryStatus,
   updateInvoice,
 } from '@/lib/api';
-import {
-  INQUIRY_STAGE_ORDER,
-  INQUIRY_STATUS_LABELS,
-  LEAD_PRIORITY_LABELS,
-} from '@/lib/constants';
+import { INQUIRY_STAGE_ORDER, INQUIRY_STATUS_LABELS } from '@/lib/constants';
 import { buildWhatsAppUrl, formatBdtCompact } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
 import type {
@@ -34,20 +32,13 @@ import type {
   InquiryDetail,
   InquiryStatus,
   Invoice,
-  LeadPriority,
   Property,
   RecordPaymentPayload,
   UpdateInquiryStatusPayload,
   UpdateInvoicePayload,
 } from '@/types';
 
-const PRIORITY_BADGE: Record<LeadPriority, BadgeVariant> = {
-  HIGH: 'danger',
-  MEDIUM: 'amber',
-  LOW: 'slate',
-};
-
-function LeadWorkspace({ id, token }: { id: string; token: string }) {
+function CustomerWorkspace({ id, token }: { id: string; token: string }) {
   const router = useRouter();
   const [lead, setLead] = useState<InquiryDetail | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -56,9 +47,10 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
-  const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
+  const [receiptInvoice, setReceiptInvoice] = useState<Invoice | null>(null);
+  const [allotmentOpen, setAllotmentOpen] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -71,7 +63,7 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
       setLead(detailRes);
       if (propsRes) setProperties(propsRes.items);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load client workspace.');
+      setError(err instanceof Error ? err.message : 'Unable to load customer details.');
     } finally {
       setLoading(false);
     }
@@ -93,7 +85,7 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
   };
 
   const handleDeleteLead = async () => {
-    if (!window.confirm('Delete this lead permanently?')) return;
+    if (!window.confirm('Delete this customer record permanently?')) return;
     await deleteInquiry(id, token);
     router.push('/admin/inquiries');
   };
@@ -114,31 +106,36 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
   };
 
   const handleDeleteInvoice = async (invoiceId: string) => {
-    if (!window.confirm('Delete this invoice permanently?')) return;
+    if (!window.confirm('Delete this bill permanently?')) return;
     await deleteInvoice(invoiceId, token);
     await loadWorkspace();
   };
 
-  if (loading) return <p className="text-sm text-stone-text">Loading client workspace...</p>;
+  if (loading) return <p className="text-sm text-stone-text">Loading customer workspace...</p>;
 
   if (error || !lead) {
     return (
       <div className="space-y-4">
-        <Link href="/admin/inquiries" className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gold-dark hover:underline">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Clients & Leads
+        <Link
+          href="/admin/inquiries"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gold-dark hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Bookings & Leads
         </Link>
         <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error || 'Lead not found.'}
+          {error || 'Customer not found.'}
         </div>
       </div>
     );
   }
 
-  const priority = (lead.priority || 'MEDIUM') as LeadPriority;
   const activeInvoices = lead.invoices.filter((inv) => inv.status !== 'CANCELLED');
-  const totalBilled = activeInvoices.reduce((sum, inv) => sum + inv.totalBdt, 0);
+  const totalPayable = activeInvoices.reduce((sum, inv) => sum + inv.totalBdt, 0);
   const totalPaid = activeInvoices.reduce((sum, inv) => sum + inv.paidBdt, 0);
-  const balanceDue = Math.max(0, totalBilled - totalPaid);
+  const balanceDue = Math.max(0, totalPayable - totalPaid);
+  const unit = lead.allocatedUnit;
+  const canGenerateAllotment =
+    lead.status === 'BOOKED' || lead.status === 'CLOSED' || totalPaid > 0 || Boolean(unit);
 
   return (
     <>
@@ -149,29 +146,28 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
               href="/admin/inquiries"
               className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gold-dark hover:underline"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Clients & Leads
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Bookings & Leads
             </Link>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
               <h1 className="font-editorial text-3xl text-obsidian">{lead.name}</h1>
-              <Badge variant={PRIORITY_BADGE[priority]}>{LEAD_PRIORITY_LABELS[priority]}</Badge>
-              <Badge variant="slate">{lead.source || 'Website'}</Badge>
-            </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-stone-text">
-              <span className="inline-flex items-center gap-1 text-obsidian">
-                <Phone className="h-3.5 w-3.5 text-gold-dark" /> {lead.phone}
-              </span>
-              {lead.email ? (
-                <span className="inline-flex items-center gap-1">
-                  <Mail className="h-3.5 w-3.5 text-gold-dark" /> {lead.email}
-                </span>
+              {unit ? (
+                <Badge variant={unit.status === 'SOLD' ? 'emerald' : unit.status === 'RESERVED' ? 'gold' : 'slate'}>
+                  <Building2 className="mr-1 h-3 w-3" />
+                  Unit {unit.unitCode}: {unit.status}
+                </Badge>
               ) : null}
-              <span className="font-medium text-obsidian">
-                {lead.property?.title || lead.preferredProperty || 'General Portfolio Consultation'}
-              </span>
             </div>
+            <p className="mt-1 text-sm text-stone-text">
+              {lead.phone} • {lead.property?.title || lead.preferredProperty || 'General Inquiry'}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {canGenerateAllotment ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setAllotmentOpen(true)}>
+                <Award className="h-3.5 w-3.5 text-gold-dark" /> Allotment Letter PDF
+              </Button>
+            ) : null}
             <a
               href={`tel:${lead.phone}`}
               className="inline-flex items-center gap-1.5 rounded-sm border border-stone-border bg-white px-3 py-2 text-xs font-medium text-obsidian hover:border-gold"
@@ -193,9 +189,6 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
         </div>
 
         <div className="rounded-sm border border-stone-border bg-white p-3">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-text">
-            Pipeline Stage (Click to Move)
-          </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {INQUIRY_STAGE_ORDER.map((stage, idx) => {
               const currentIdx = INQUIRY_STAGE_ORDER.indexOf(lead.status);
@@ -222,22 +215,18 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-4">
-          <div className="rounded-sm border border-stone-border bg-white p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-text">Deal Budget</p>
-            <p className="mt-1 font-editorial text-xl text-obsidian">{formatBdtCompact(lead.budgetBdt)}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-sm border border-stone-border bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone-text">Total Payable</p>
+            <p className="mt-1.5 font-editorial text-2xl text-obsidian">{formatBdtCompact(totalPayable)}</p>
           </div>
-          <div className="rounded-sm border border-stone-border bg-white p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-text">Total Billed</p>
-            <p className="mt-1 font-editorial text-xl text-obsidian">{formatBdtCompact(totalBilled)}</p>
+          <div className="rounded-sm border border-stone-border bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone-text">Total Paid</p>
+            <p className="mt-1.5 font-editorial text-2xl text-emerald-800">{formatBdtCompact(totalPaid)}</p>
           </div>
-          <div className="rounded-sm border border-stone-border bg-white p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-text">Collected Paid</p>
-            <p className="mt-1 font-editorial text-xl text-emerald-800">{formatBdtCompact(totalPaid)}</p>
-          </div>
-          <div className="rounded-sm border border-stone-border bg-white p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-text">Balance Due</p>
-            <p className="mt-1 font-editorial text-xl text-gold-dark">{formatBdtCompact(balanceDue)}</p>
+          <div className="rounded-sm border border-stone-border bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone-text">Balance Due</p>
+            <p className="mt-1.5 font-editorial text-2xl text-gold-dark">{formatBdtCompact(balanceDue)}</p>
           </div>
         </div>
 
@@ -251,7 +240,7 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
             )}
           >
             <FileText className="h-3.5 w-3.5" />
-            Invoices & Payments ({lead.invoices.length})
+            Booking & Payments ({lead.invoices.length})
           </button>
           <button
             type="button"
@@ -261,24 +250,18 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
               activeTab === 'profile' ? 'border-obsidian text-obsidian' : 'border-transparent text-stone-text hover:text-obsidian',
             )}
           >
-            <UserCheck className="h-3.5 w-3.5" />
-            Lead Profile & Notes
+            <User className="h-3.5 w-3.5" />
+            Customer Info & Notes
           </button>
         </div>
 
         {activeTab === 'billing' ? (
           <LeadInvoiceSection
             lead={lead}
-            onCreateInvoice={() => {
-              setEditingInvoice(null);
-              setInvoiceModalOpen(true);
-            }}
+            onCreateInvoice={() => setInvoiceModalOpen(true)}
             onTakePayment={(inv) => setPaymentInvoice(inv)}
             onPreviewPdf={(inv) => setPreviewInvoice(inv)}
-            onEditInvoice={(inv) => {
-              setEditingInvoice(inv);
-              setInvoiceModalOpen(true);
-            }}
+            onPreviewReceipt={(inv) => setReceiptInvoice(inv)}
             onDeleteInvoice={handleDeleteInvoice}
           />
         ) : (
@@ -287,14 +270,11 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
 
         <InvoiceFormModal
           isOpen={invoiceModalOpen}
-          invoice={editingInvoice}
+          invoice={null}
           leads={[lead]}
           properties={properties}
           preselectedLeadId={lead.id}
-          onClose={() => {
-            setInvoiceModalOpen(false);
-            setEditingInvoice(null);
-          }}
+          onClose={() => setInvoiceModalOpen(false)}
           onCreate={handleCreateInvoice}
           onUpdate={handleUpdateInvoice}
         />
@@ -307,6 +287,8 @@ function LeadWorkspace({ id, token }: { id: string; token: string }) {
       </div>
 
       <InvoicePreviewModal invoice={previewInvoice} onClose={() => setPreviewInvoice(null)} />
+      <MoneyReceiptModal invoice={receiptInvoice} onClose={() => setReceiptInvoice(null)} />
+      <AllotmentLetterModal lead={lead} isOpen={allotmentOpen} onClose={() => setAllotmentOpen(false)} />
     </>
   );
 }
@@ -317,7 +299,7 @@ export default function AdminLeadDetailPage() {
 
   return (
     <AdminGuard>
-      {({ token }) => (leadId ? <LeadWorkspace id={leadId} token={token} /> : null)}
+      {({ token }) => (leadId ? <CustomerWorkspace id={leadId} token={token} /> : null)}
     </AdminGuard>
   );
 }

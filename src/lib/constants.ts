@@ -55,9 +55,9 @@ export const LEAD_SOURCES: string[] = [
 ];
 
 export const LEAD_PRIORITY_LABELS: Record<LeadPriority, string> = {
-  HIGH: 'Hot',
-  MEDIUM: 'Warm',
-  LOW: 'Cold',
+  HIGH: 'High',
+  MEDIUM: 'Medium',
+  LOW: 'Low',
 };
 
 export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {

@@ -94,6 +94,7 @@ export interface CreateInvoicePayload {
   paymentMethod?: string;
   paymentRef?: string;
   notes?: string;
+  markUnitSold?: boolean;
 }
 
 export type UpdateInvoicePayload = Partial<CreateInvoicePayload>;
@@ -103,4 +104,5 @@ export interface RecordPaymentPayload {
   paymentMethod: string;
   paymentRef?: string;
   notes?: string;
+  markUnitSold?: boolean;
 }

@@ -1,9 +1,9 @@
 'use client';
 
 import {
+  Banknote,
   Building2,
   ExternalLink,
-  FileText,
   LayoutDashboard,
   LogOut,
   Users,
@@ -19,10 +19,10 @@ interface AdminSidebarProps {
 }
 
 const links = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/inquiries', label: 'Clients & Leads', icon: Users },
-  { href: '/admin/invoices', label: 'Billing Ledger', icon: FileText },
+  { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/properties', label: 'Properties', icon: Building2 },
+  { href: '/admin/inquiries', label: 'Bookings & Leads', icon: Users },
+  { href: '/admin/invoices', label: 'Payments', icon: Banknote },
 ];
 
 export function AdminSidebar({ userName, onLogout }: AdminSidebarProps) {
@@ -35,7 +35,7 @@ export function AdminSidebar({ userName, onLogout }: AdminSidebarProps) {
           <BrandLogo
             variant="dark"
             size="sm"
-            companyName="Aurelia CRM"
+            companyName="Aurelia Admin"
             subtitle={userName}
           />
         </div>

@@ -23,6 +23,7 @@ export function RecordPaymentModal({ invoice, onClose, onSubmit }: RecordPayment
   const [paymentMethod, setPaymentMethod] = useState(INVOICE_PAYMENT_METHODS[0]);
   const [paymentRef, setPaymentRef] = useState('');
   const [notes, setNotes] = useState('');
+  const [markUnitSold, setMarkUnitSold] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +35,7 @@ export function RecordPaymentModal({ invoice, onClose, onSubmit }: RecordPayment
     setPaymentMethod(invoice.paymentMethod || INVOICE_PAYMENT_METHODS[0]);
     setPaymentRef('');
     setNotes('');
+    setMarkUnitSold(false);
     setError(null);
   }, [invoice]);
 
@@ -48,6 +50,7 @@ export function RecordPaymentModal({ invoice, onClose, onSubmit }: RecordPayment
         paymentMethod,
         paymentRef: paymentRef.trim() || undefined,
         notes: notes.trim() || undefined,
+        markUnitSold,
       });
       onClose();
     } catch (err) {
@@ -133,6 +136,23 @@ export function RecordPaymentModal({ invoice, onClose, onSubmit }: RecordPayment
               className={INPUT_CLASS}
             />
           </div>
+
+          {invoice.unitCode ? (
+            <label className="flex items-start gap-2.5 rounded-sm border border-stone-border bg-ivory p-3 text-xs text-obsidian cursor-pointer">
+              <input
+                type="checkbox"
+                checked={markUnitSold}
+                onChange={(e) => setMarkUnitSold(e.target.checked)}
+                className="mt-0.5 h-3.5 w-3.5 accent-emerald-700"
+              />
+              <span>
+                <strong>Final Unit Settlement — Mark Unit {invoice.unitCode} as SOLD</strong>
+                <span className="mt-0.5 block text-[11px] text-stone-text">
+                  Leave unchecked for booking/installment payments to keep the unit RESERVED.
+                </span>
+              </span>
+            </label>
+          ) : null}
 
           {error ? <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p> : null}
 
