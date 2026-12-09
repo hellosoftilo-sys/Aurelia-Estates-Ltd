@@ -1,4 +1,13 @@
-import type { CompanyInfo, InquiryStatus, Property, PropertyStatus, PropertyType, UnitStatus } from '@/types';
+import type {
+  CompanyInfo,
+  InquiryStatus,
+  InvoiceStatus,
+  LeadPriority,
+  Property,
+  PropertyStatus,
+  PropertyType,
+  UnitStatus,
+} from '@/types';
 
 export const STATUS_LABELS: Record<PropertyStatus, string> = {
   ONGOING: 'Ongoing',
@@ -14,9 +23,75 @@ export const TYPE_LABELS: Record<PropertyType, string> = {
 
 export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = {
   NEW: 'New',
-  CONTACTED: 'Contacted',
+  VISIT_SCHEDULED: 'Visit Scheduled',
+  NEGOTIATION: 'Negotiation',
+  BOOKED: 'Booked',
   CLOSED: 'Closed',
 };
+
+export const INQUIRY_STAGE_ORDER: InquiryStatus[] = [
+  'NEW',
+  'VISIT_SCHEDULED',
+  'NEGOTIATION',
+  'BOOKED',
+  'CLOSED',
+];
+
+export const SALES_ADVISORS: string[] = [
+  'Farhan Rahman',
+  'Sadia Islam',
+  'Tanvir Ahmed',
+  'Nusrat Jahan',
+];
+
+export const LEAD_SOURCES: string[] = [
+  'Website',
+  'Walk-in',
+  'Phone Call',
+  'WhatsApp',
+  'Referral',
+  'Facebook Ads',
+  'Broker',
+];
+
+export const LEAD_PRIORITY_LABELS: Record<LeadPriority, string> = {
+  HIGH: 'Hot',
+  MEDIUM: 'Warm',
+  LOW: 'Cold',
+};
+
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  DRAFT: 'Draft',
+  SENT: 'Sent',
+  PARTIAL: 'Partial',
+  PAID: 'Paid',
+  OVERDUE: 'Overdue',
+  CANCELLED: 'Cancelled',
+};
+
+export const INVOICE_STATUS_ORDER: InvoiceStatus[] = [
+  'DRAFT',
+  'SENT',
+  'PARTIAL',
+  'PAID',
+  'OVERDUE',
+  'CANCELLED',
+];
+
+export const INVOICE_PAYMENT_METHODS: string[] = [
+  'Bank Transfer',
+  'Pay Order / Cheque',
+  'RTGS / BEFTN',
+  'Cash',
+  'Card / Online',
+];
+
+export const INVOICE_LINE_PRESETS: Array<{ label: string; description: string; unitPrice: number }> = [
+  { label: 'Booking Money', description: 'Token / Unit Booking Money', unitPrice: 2500000 },
+  { label: 'Down Payment', description: '15% Allotment Down Payment', unitPrice: 15000000 },
+  { label: 'Milestone Installment', description: 'Construction Milestone Installment', unitPrice: 5000000 },
+  { label: 'Registration Fee', description: 'RAJUK Mutation & Legal Registration Fee', unitPrice: 350000 },
+];
 
 export const UNIT_STATUS_LABELS: Record<UnitStatus, string> = {
   AVAILABLE: 'Available',

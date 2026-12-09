@@ -4,15 +4,15 @@ import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useAdminAuth } from '@/components/admin/AdminShell';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { useAuth } from '@/hooks/useAuth';
 import { loginAdmin } from '@/lib/api';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { setSession } = useAuth();
+  const { setSession } = useAdminAuth();
   const [email, setEmail] = useState('admin@aureliaestates.com');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

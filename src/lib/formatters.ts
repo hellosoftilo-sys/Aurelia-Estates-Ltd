@@ -36,3 +36,19 @@ export function buildWhatsAppUrl(whatsappNumber: string, message?: string): stri
   if (!message) return base;
   return `${base}?text=${encodeURIComponent(message)}`;
 }
+
+export function formatBdt(amount: number | null | undefined): string {
+  if (typeof amount !== 'number' || Number.isNaN(amount)) return 'BDT 0';
+  return `BDT ${Math.round(amount).toLocaleString('en-US')}`;
+}
+
+export function formatBdtCompact(amount: number | null | undefined): string {
+  if (typeof amount !== 'number' || Number.isNaN(amount) || amount <= 0) return '—';
+  if (amount >= 10_000_000) {
+    return `BDT ${(amount / 10_000_000).toFixed(2)} Cr`;
+  }
+  if (amount >= 100_000) {
+    return `BDT ${(amount / 100_000).toFixed(2)} Lac`;
+  }
+  return `BDT ${Math.round(amount).toLocaleString('en-US')}`;
+}

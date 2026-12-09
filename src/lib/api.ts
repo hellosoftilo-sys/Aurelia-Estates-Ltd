@@ -1,15 +1,22 @@
 import type {
+  AdminCreateInquiryPayload,
   AdminUser,
   ApiResponse,
   CompanyInfo,
   ConstructionMilestone,
   CreateConstructionMilestonePayload,
   CreateInquiryPayload,
+  CreateInvoicePayload,
   CreatePropertyPayload,
   CreatePropertyUnitPayload,
+  CrmAnalyticsResponse,
   Inquiry,
+  InquiryDetail,
   InquiryListResponse,
   InquiryStatus,
+  Invoice,
+  InvoiceListResponse,
+  InvoiceStatus,
   LoginPayload,
   LoginResponse,
   PaginatedResult,
@@ -18,9 +25,11 @@ import type {
   PropertyQueryParams,
   PropertyUnit,
   PropertyUnitsResponse,
+  RecordPaymentPayload,
   UpdateCompanyInfoDtoLike,
   UpdateConstructionMilestonePayload,
   UpdateInquiryStatusPayload,
+  UpdateInvoicePayload,
   UpdatePropertyPayload,
   UpdatePropertyUnitPayload,
   UploadedFileResult,
@@ -397,10 +406,94 @@ export async function deletePropertyMilestone(
 
 export async function getAdminInquiries(
   token: string,
-  params: { page?: number; limit?: number; status?: InquiryStatus; search?: string } = {},
+  params: {
+    page?: number;
+    limit?: number;
+    status?: InquiryStatus;
+    search?: string;
+    advisor?: string;
+    priority?: string;
+    source?: string;
+  } = {},
 ): Promise<InquiryListResponse> {
   const qs = buildQueryString(params);
   return apiFetch<InquiryListResponse>(`/inquiries${qs}`, { token });
+}
+
+export async function createAdminInquiry(
+  payload: AdminCreateInquiryPayload,
+  token: string,
+): Promise<Inquiry> {
+  return apiFetch<Inquiry>('/inquiries/admin', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function getAdminInquiryById(id: string, token: string): Promise<InquiryDetail> {
+  return apiFetch<InquiryDetail>(`/inquiries/${encodeURIComponent(id)}`, { token });
+}
+
+export async function getCrmAnalytics(token: string): Promise<CrmAnalyticsResponse> {
+  return apiFetch<CrmAnalyticsResponse>('/inquiries/analytics', { token });
+}
+
+export async function getAdminInvoices(
+  token: string,
+  params: {
+    page?: number;
+    limit?: number;
+    status?: InvoiceStatus;
+    search?: string;
+    inquiryId?: string;
+    propertyId?: string;
+  } = {},
+): Promise<InvoiceListResponse> {
+  const qs = buildQueryString(params);
+  return apiFetch<InvoiceListResponse>(`/invoices${qs}`, { token });
+}
+
+export async function createInvoice(
+  payload: CreateInvoicePayload,
+  token: string,
+): Promise<Invoice> {
+  return apiFetch<Invoice>('/invoices', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function updateInvoice(
+  id: string,
+  payload: UpdateInvoicePayload,
+  token: string,
+): Promise<Invoice> {
+  return apiFetch<Invoice>(`/invoices/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function recordInvoicePayment(
+  id: string,
+  payload: RecordPaymentPayload,
+  token: string,
+): Promise<Invoice> {
+  return apiFetch<Invoice>(`/invoices/${encodeURIComponent(id)}/payment`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function deleteInvoice(id: string, token: string): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(`/invoices/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    token,
+  });
 }
 
 export async function updateInquiryStatus(
