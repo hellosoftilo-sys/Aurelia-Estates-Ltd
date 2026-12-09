@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#181715"/>
+  <rect x="0" y="500" width="960" height="140" fill="#100F0E"/>
+  <rect x="210" y="150" width="540" height="350" fill="#26231F" stroke="#C7A770" stroke-width="2"/>
+  <rect x="250" y="185" width="460" height="280" fill="none" stroke="#C7A770" stroke-width="1" opacity="0.45"/>
+  <text x="480" y="575" text-anchor="middle" fill="#D4B47C" font-family="Georgia, serif" font-size="20" letter-spacing="3">BARIDHARA DIPLOMATIC ENCLAVE</text>
+</svg>

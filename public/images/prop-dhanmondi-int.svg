@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#F2EDE4"/>
+  <rect x="90" y="90" width="780" height="420" fill="#FFFFFF" stroke="#C5B59B" stroke-width="1.5"/>
+  <rect x="140" y="140" width="680" height="220" fill="#E3DACB"/>
+  <rect x="280" y="390" width="400" height="70" fill="#B08D57" opacity="0.35"/>
+  <text x="480" y="575" text-anchor="middle" fill="#2C2721" font-family="Georgia, serif" font-size="20" letter-spacing="3">SUNLIT ATRIUM &amp; SUITE • INTERIOR</text>
+</svg>

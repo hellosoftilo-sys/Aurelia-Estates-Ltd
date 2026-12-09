@@ -1,0 +1,282 @@
+import type {
+  AdminUser,
+  ApiResponse,
+  CompanyInfo,
+  CreateInquiryPayload,
+  CreatePropertyPayload,
+  Inquiry,
+  InquiryListResponse,
+  InquiryStatus,
+  LoginPayload,
+  LoginResponse,
+  PaginatedResult,
+  Property,
+  PropertyQueryParams,
+  UpdateCompanyInfoDtoLike,
+  UpdateInquiryStatusPayload,
+  UpdatePropertyPayload,
+  UploadedFileResult,
+} from '@/types';
+import { FALLBACK_COMPANY_INFO, FALLBACK_PROPERTIES } from './constants';
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:4000/api';
+
+export class ApiClientError extends Error {
+  constructor(
+    message: string,
+    public readonly statusCode: number,
+  ) {
+    super(message);
+    this.name = 'ApiClientError';
+  }
+}
+
+async function apiFetch<T>(
+  path: string,
+  options: RequestInit & { token?: string } = {},
+): Promise<T> {
+  const { token, headers, ...rest } = options;
+  const isFormData = typeof FormData !== 'undefined' && rest.body instanceof FormData;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...rest,
+    cache: 'no-store',
+    headers: {
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const rawMsg = payload?.message;
+    const message = Array.isArray(rawMsg)
+      ? rawMsg.join(', ')
+      : rawMsg || `Request failed (${response.status})`;
+    throw new ApiClientError(message, response.status);
+  }
+
+  const typed = payload as ApiResponse<T>;
+  return typed && typeof typed === 'object' && 'data' in typed ? typed.data : (payload as T);
+}
+
+function filterFallbackProperties(query: PropertyQueryParams = {}): PaginatedResult<Property> {
+  const { page = 1, limit = 12, status, type, location, search, isFeatured } = query;
+  let filtered = [...FALLBACK_PROPERTIES];
+
+  if (status) filtered = filtered.filter((p) => p.status === status);
+  if (type) filtered = filtered.filter((p) => p.type === type);
+  if (location) {
+    const loc = location.toLowerCase();
+    filtered = filtered.filter((p) => p.location.toLowerCase().includes(loc));
+  }
+  if (typeof isFeatured === 'boolean') {
+    filtered = filtered.filter((p) => p.isFeatured === isFeatured);
+  }
+  if (search?.trim()) {
+    const term = search.trim().toLowerCase();
+    filtered = filtered.filter(
+      (p) =>
+        p.title.toLowerCase().includes(term) ||
+        p.location.toLowerCase().includes(term) ||
+        p.address.toLowerCase().includes(term) ||
+        p.description.toLowerCase().includes(term),
+    );
+  }
+
+  const total = filtered.length;
+  const start = (page - 1) * limit;
+  const items = filtered.slice(start, start + limit);
+
+  return {
+    items,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
+}
+
+function buildQueryString(params: Record<string, string | number | boolean | undefined>): string {
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      sp.set(key, String(value));
+    }
+  });
+  const qs = sp.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export async function getProperties(
+  query: PropertyQueryParams = {},
+  options: { allowFallback?: boolean } = { allowFallback: true },
+): Promise<PaginatedResult<Property>> {
+  const qs = buildQueryString({
+    page: query.page,
+    limit: query.limit,
+    status: query.status,
+    type: query.type,
+    location: query.location,
+    search: query.search,
+    isFeatured: query.isFeatured,
+  });
+
+  try {
+    return await apiFetch<PaginatedResult<Property>>(`/properties${qs}`);
+  } catch (error) {
+    if (options.allowFallback !== false) {
+      return filterFallbackProperties(query);
+    }
+    throw error;
+  }
+}
+
+export async function getFeaturedProperties(): Promise<Property[]> {
+  try {
+    return await apiFetch<Property[]>('/properties/featured');
+  } catch {
+    return FALLBACK_PROPERTIES.filter((p) => p.isFeatured);
+  }
+}
+
+export async function getPropertyLocations(): Promise<string[]> {
+  try {
+    return await apiFetch<string[]>('/properties/locations');
+  } catch {
+    return Array.from(new Set(FALLBACK_PROPERTIES.map((p) => p.location))).sort();
+  }
+}
+
+export async function getPropertyBySlug(slug: string): Promise<Property | null> {
+  try {
+    return await apiFetch<Property>(`/properties/${encodeURIComponent(slug)}`);
+  } catch {
+    return FALLBACK_PROPERTIES.find((p) => p.slug === slug || p.id === slug) ?? null;
+  }
+}
+
+export async function getCompanyInfo(): Promise<CompanyInfo> {
+  try {
+    return await apiFetch<CompanyInfo>('/company-info');
+  } catch {
+    return FALLBACK_COMPANY_INFO;
+  }
+}
+
+export async function createInquiry(payload: CreateInquiryPayload): Promise<Inquiry> {
+  return apiFetch<Inquiry>('/inquiries', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function loginAdmin(payload: LoginPayload): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getAdminMe(token: string): Promise<AdminUser> {
+  return apiFetch<AdminUser>('/auth/me', { token });
+}
+
+export async function createProperty(
+  payload: CreatePropertyPayload,
+  token: string,
+): Promise<Property> {
+  return apiFetch<Property>('/properties', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function updateProperty(
+  id: string,
+  payload: UpdatePropertyPayload,
+  token: string,
+): Promise<Property> {
+  return apiFetch<Property>(`/properties/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function togglePropertyFeatured(id: string, token: string): Promise<Property> {
+  return apiFetch<Property>(`/properties/${encodeURIComponent(id)}/toggle-featured`, {
+    method: 'PATCH',
+    token,
+  });
+}
+
+export async function deleteProperty(id: string, token: string): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(`/properties/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+export async function getAdminInquiries(
+  token: string,
+  params: { page?: number; limit?: number; status?: InquiryStatus; search?: string } = {},
+): Promise<InquiryListResponse> {
+  const qs = buildQueryString(params);
+  return apiFetch<InquiryListResponse>(`/inquiries${qs}`, { token });
+}
+
+export async function updateInquiryStatus(
+  id: string,
+  payload: UpdateInquiryStatusPayload,
+  token: string,
+): Promise<Inquiry> {
+  return apiFetch<Inquiry>(`/inquiries/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function deleteInquiry(id: string, token: string): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(`/inquiries/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+export async function updateCompanyInfo(
+  payload: UpdateCompanyInfoDtoLike,
+  token: string,
+): Promise<CompanyInfo> {
+  return apiFetch<CompanyInfo>('/company-info', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function uploadImage(file: File, token: string): Promise<UploadedFileResult> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiFetch<UploadedFileResult>('/uploads/image', {
+    method: 'POST',
+    body: formData,
+    token,
+  });
+}
+
+export async function uploadBrochure(file: File, token: string): Promise<UploadedFileResult> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiFetch<UploadedFileResult>('/uploads/brochure', {
+    method: 'POST',
+    body: formData,
+    token,
+  });
+}

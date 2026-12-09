@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#1A221C"/>
+  <rect x="0" y="450" width="960" height="190" fill="#232D25"/>
+  <polygon points="120,450 480,310 840,450" fill="#2F3B31" stroke="#B08D57" stroke-width="1.5"/>
+  <rect x="240" y="250" width="480" height="180" fill="none" stroke="#B08D57" stroke-width="1.5" opacity="0.5"/>
+  <line x1="480" y1="250" x2="480" y2="450" stroke="#B08D57" stroke-width="1.5" opacity="0.6"/>
+  <text x="480" y="575" text-anchor="middle" fill="#E5C893" font-family="Georgia, serif" font-size="20" letter-spacing="3">PURBACHAL EMERALD ESTATES • VILLA PLOTS</text>
+</svg>

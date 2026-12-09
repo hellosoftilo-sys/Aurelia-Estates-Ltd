@@ -1,0 +1,13 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="aurelia-gold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6C992"/>
+      <stop offset="50%" stop-color="#B08D57"/>
+      <stop offset="100%" stop-color="#8C6D40"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="6" fill="#141413" stroke="url(#aurelia-gold)" stroke-width="2"/>
+  <polygon points="32,12 36,16 32,20 28,16" fill="url(#aurelia-gold)"/>
+  <path d="M32 22L16.5 49H22L32 30.8L42 49H47.5L32 22Z" fill="url(#aurelia-gold)"/>
+  <path d="M25 39.5H39L37.2 42.5H26.8L25 39.5Z" fill="url(#aurelia-gold)"/>
+</svg>

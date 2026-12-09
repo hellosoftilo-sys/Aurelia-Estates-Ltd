@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#15171A"/>
+  <rect x="0" y="510" width="960" height="130" fill="#0E1012"/>
+  <rect x="290" y="70" width="380" height="440" fill="#20252C" stroke="#B08D57" stroke-width="2"/>
+  <g stroke="#8CA0B5" stroke-width="1" opacity="0.45">
+    <line x1="310" y1="110" x2="650" y2="110"/><line x1="310" y1="150" x2="650" y2="150"/>
+    <line x1="310" y1="190" x2="650" y2="190"/><line x1="310" y1="230" x2="650" y2="230"/>
+    <line x1="310" y1="270" x2="650" y2="270"/><line x1="310" y1="310" x2="650" y2="310"/>
+    <line x1="310" y1="350" x2="650" y2="350"/><line x1="310" y1="390" x2="650" y2="390"/>
+    <line x1="310" y1="430" x2="650" y2="430"/><line x1="310" y1="470" x2="650" y2="470"/>
+  </g>
+  <text x="480" y="575" text-anchor="middle" fill="#D4B47C" font-family="Georgia, serif" font-size="20" letter-spacing="3">AURELIA MERIDIAN TOWER • GRADE-A COMMERCIAL</text>
+</svg>
