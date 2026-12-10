@@ -10,6 +10,7 @@ import { InvoiceFormModal } from '@/components/admin/InvoiceFormModal';
 import { InvoicePreviewModal } from '@/components/admin/InvoicePreviewModal';
 import { LeadInvoiceSection } from '@/components/admin/LeadInvoiceSection';
 import { LeadProfilePanel } from '@/components/admin/LeadProfilePanel';
+import { LeadScheduleCard } from '@/components/admin/LeadScheduleCard';
 import { MoneyReceiptModal } from '@/components/admin/MoneyReceiptModal';
 import { RecordPaymentModal } from '@/components/admin/RecordPaymentModal';
 import { Badge } from '@/components/ui/Badge';
@@ -216,6 +217,8 @@ function CustomerWorkspace({ id }: { id: string }) {
             })}
           </div>
         </div>
+
+        <LeadScheduleCard lead={lead} onSave={handleLeadUpdate} />
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-sm border border-stone-border bg-white p-5">

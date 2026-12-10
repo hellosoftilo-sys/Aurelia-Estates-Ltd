@@ -4,6 +4,7 @@ import { Check, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { formatBdtCompact } from '@/lib/formatters';
+import { toDateInputValue } from '@/lib/schedule';
 import { getPropertyUnits } from '@/services/properties/units-progress.service';
 import type { InquiryDetail, Property, PropertyUnit, UpdateInquiryStatusPayload } from '@/types';
 
@@ -25,6 +26,8 @@ export function LeadProfilePanel({ lead, properties, onSave }: LeadProfilePanelP
   const [propertyId, setPropertyId] = useState('');
   const [preferredProperty, setPreferredProperty] = useState('');
   const [unitInterest, setUnitInterest] = useState('');
+  const [visitDate, setVisitDate] = useState('');
+  const [followUpDate, setFollowUpDate] = useState('');
   const [adminNotes, setAdminNotes] = useState('');
   const [projectUnits, setProjectUnits] = useState<PropertyUnit[]>([]);
   const [saving, setSaving] = useState(false);
@@ -37,6 +40,8 @@ export function LeadProfilePanel({ lead, properties, onSave }: LeadProfilePanelP
     setPropertyId(lead.propertyId ?? '');
     setPreferredProperty(lead.preferredProperty ?? '');
     setUnitInterest(lead.unitInterest ?? '');
+    setVisitDate(toDateInputValue(lead.visitDate));
+    setFollowUpDate(toDateInputValue(lead.followUpDate));
     setAdminNotes(lead.adminNotes ?? '');
   }, [lead]);
 
@@ -76,6 +81,8 @@ export function LeadProfilePanel({ lead, properties, onSave }: LeadProfilePanelP
         propertyId,
         preferredProperty,
         unitInterest,
+        visitDate,
+        followUpDate,
         adminNotes,
       });
       setSaved(true);
@@ -163,6 +170,27 @@ export function LeadProfilePanel({ lead, properties, onSave }: LeadProfilePanelP
               ))}
             </select>
           ) : null}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className={LABEL_CLASS}>Site Visit Date</label>
+          <input
+            type="date"
+            value={visitDate}
+            onChange={(e) => setVisitDate(e.target.value)}
+            className={INPUT_CLASS}
+          />
+        </div>
+        <div>
+          <label className={LABEL_CLASS}>Follow-up Reminder Date</label>
+          <input
+            type="date"
+            value={followUpDate}
+            onChange={(e) => setFollowUpDate(e.target.value)}
+            className={INPUT_CLASS}
+          />
         </div>
       </div>
 

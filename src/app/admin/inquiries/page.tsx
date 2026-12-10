@@ -1,7 +1,7 @@
 'use client';
 
-import { Plus, Search } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Calendar, Plus, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdminGuard } from '@/components/admin/AdminGuard';
 import { InquiryTable } from '@/components/admin/InquiryTable';
 import { LeadFormModal } from '@/components/admin/LeadFormModal';
@@ -38,6 +38,7 @@ function BookingsManager() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [counts, setCounts] = useState<InquiryCounts>(EMPTY_COUNTS);
   const [statusFilter, setStatusFilter] = useState<'' | InquiryStatus>('');
+  const [onlyScheduled, setOnlyScheduled] = useState(false);
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const hasLoadedRef = useRef(false);
@@ -95,6 +96,28 @@ function BookingsManager() {
       await loadData();
     }
   };
+
+  const isActiveStage = (status: InquiryStatus) =>
+    status !== 'BOOKED' && status !== 'CLOSED';
+
+  const visibleInquiries = useMemo(() => {
+    if (!onlyScheduled) return inquiries;
+    return [...inquiries]
+      .filter((inq) => Boolean(inq.visitDate || inq.followUpDate) && isActiveStage(inq.status))
+      .sort((a, b) => {
+        const aTime = new Date((a.visitDate || a.followUpDate)!).getTime();
+        const bTime = new Date((b.visitDate || b.followUpDate)!).getTime();
+        return aTime - bTime;
+      });
+  }, [inquiries, onlyScheduled]);
+
+  const scheduledCount = useMemo(
+    () =>
+      inquiries.filter(
+        (inq) => Boolean(inq.visitDate || inq.followUpDate) && isActiveStage(inq.status),
+      ).length,
+    [inquiries],
+  );
 
   const handleCreateLead = async (payload: AdminCreateInquiryPayload) => {
     await createAdminInquiry(payload);
@@ -154,6 +177,19 @@ function BookingsManager() {
               {INQUIRY_STATUS_LABELS[stage]} ({counts[stage]})
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setOnlyScheduled((prev) => !prev)}
+            className={cn(
+              'ml-auto inline-flex items-center gap-1.5 rounded-sm border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider cursor-pointer',
+              onlyScheduled
+                ? 'border-gold-dark bg-gold/15 text-obsidian'
+                : 'border-stone-border bg-white text-gold-dark hover:border-gold',
+            )}
+          >
+            <Calendar className="h-3.5 w-3.5" />
+            Site Visits & Reminders ({scheduledCount})
+          </button>
         </div>
 
         <div className="relative">
@@ -176,15 +212,19 @@ function BookingsManager() {
 
       {loading ? (
         <p className="text-sm text-stone-text">Loading customer list...</p>
-      ) : inquiries.length === 0 ? (
+      ) : visibleInquiries.length === 0 ? (
         <EmptyState
-          title="No Customers Found"
-          description="Click '+ Add Customer' above to add a walk-in or phone client."
+          title={onlyScheduled ? 'No Pending Site Visits' : 'No Customers Found'}
+          description={
+            onlyScheduled
+              ? "Open any active customer's 'Manage' page to set a Site Visit or Follow-up date."
+              : "Click '+ Add Customer' above to add a walk-in or phone client."
+          }
         />
       ) : (
         <div className={cn('transition-opacity', refreshing ? 'opacity-65' : 'opacity-100')}>
           <InquiryTable
-            inquiries={inquiries}
+            inquiries={visibleInquiries}
             onUpdateStatus={handleMoveStage}
             onDelete={handleDelete}
           />

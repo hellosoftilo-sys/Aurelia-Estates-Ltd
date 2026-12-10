@@ -4,7 +4,8 @@ import { ArrowRight, MessageCircle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { INQUIRY_STAGE_ORDER, INQUIRY_STATUS_LABELS } from '@/lib/constants';
-import { buildWhatsAppUrl, formatBdtCompact } from '@/lib/formatters';
+import { buildWhatsAppUrl, formatBdtCompact, formatDate } from '@/lib/formatters';
+import { getScheduleUrgency, SCHEDULE_TONE_CLASSES } from '@/lib/schedule';
 import { cn } from '@/lib/utils';
 import type { Inquiry, InquiryStatus } from '@/types';
 
@@ -25,11 +26,12 @@ interface InquiryTableProps {
 export function InquiryTable({ inquiries, onUpdateStatus, onDelete }: InquiryTableProps) {
   return (
     <div className="overflow-x-auto rounded-sm border border-stone-border bg-white">
-      <table className="w-full min-w-[780px] text-left text-sm">
+      <table className="w-full min-w-[820px] text-left text-sm">
         <thead className="border-b border-stone-border bg-ivory-muted text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-text">
           <tr>
             <th className="px-5 py-3.5">Customer</th>
             <th className="px-4 py-3.5">Project & Flat</th>
+            <th className="px-4 py-3.5">Visit Schedule</th>
             <th className="px-4 py-3.5">Status</th>
             <th className="px-4 py-3.5">Payment</th>
             <th className="px-5 py-3.5 text-right">Action</th>
@@ -38,6 +40,12 @@ export function InquiryTable({ inquiries, onUpdateStatus, onDelete }: InquiryTab
         <tbody className="divide-y divide-stone-border">
           {inquiries.map((inq) => {
             const payment = summarizeLeadPayment(inq);
+            const projectTitle =
+              inq.property?.title || inq.preferredProperty || 'General Inquiry';
+            const isCompletedStage = inq.status === 'BOOKED' || inq.status === 'CLOSED';
+            const activeIso = !isCompletedStage ? inq.visitDate || inq.followUpDate : null;
+            const urgency = getScheduleUrgency(activeIso);
+
             return (
               <tr key={inq.id} className="hover:bg-ivory/50">
                 <td className="px-5 py-4">
@@ -50,12 +58,26 @@ export function InquiryTable({ inquiries, onUpdateStatus, onDelete }: InquiryTab
                   <p className="text-xs text-stone-text">{inq.phone}</p>
                 </td>
                 <td className="px-4 py-4">
-                  <p className="font-medium text-obsidian">
-                    {inq.property?.title || inq.preferredProperty || 'General Inquiry'}
-                  </p>
+                  <p className="font-medium text-obsidian">{projectTitle}</p>
                   {inq.unitInterest ? (
                     <p className="text-xs text-stone-text">{inq.unitInterest}</p>
                   ) : null}
+                </td>
+                <td className="px-4 py-4 whitespace-nowrap">
+                  {urgency && activeIso ? (
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-medium',
+                        SCHEDULE_TONE_CLASSES[urgency.tone],
+                      )}
+                    >
+                      {urgency.daysDiff === 0 || urgency.daysDiff === 1
+                        ? `${urgency.label} • ${urgency.shortDate}`
+                        : formatDate(activeIso)}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-stone-text">—</span>
+                  )}
                 </td>
                 <td className="px-4 py-4">
                   <select
@@ -70,7 +92,7 @@ export function InquiryTable({ inquiries, onUpdateStatus, onDelete }: InquiryTab
                     ))}
                   </select>
                 </td>
-                <td className="px-4 py-4">
+                <td className="px-4 py-4 whitespace-nowrap">
                   {payment ? (
                     <span
                       className={cn(
@@ -88,7 +110,7 @@ export function InquiryTable({ inquiries, onUpdateStatus, onDelete }: InquiryTab
                     <span className="text-xs text-stone-text">No bill yet</span>
                   )}
                 </td>
-                <td className="px-5 py-4 text-right">
+                <td className="px-5 py-4 text-right whitespace-nowrap">
                   <div className="inline-flex items-center gap-2">
                     <a
                       href={buildWhatsAppUrl(inq.phone)}

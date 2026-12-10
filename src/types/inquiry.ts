@@ -106,11 +106,25 @@ export interface UpdateInquiryStatusPayload {
   message?: string;
 }
 
+export interface UpcomingScheduleItem {
+  id: string;
+  name: string;
+  phone: string;
+  status: InquiryStatus;
+  kind: 'VISIT' | 'FOLLOW_UP';
+  scheduledDate: string;
+  visitDate: string | null;
+  followUpDate: string | null;
+  unitInterest: string | null;
+  projectTitle: string;
+}
+
 export interface CrmAnalyticsResponse {
   pipelineCounts: InquiryCounts;
   pipelineValueBdt: number;
   conversionRate: number;
   overdueFollowUps: number;
+  scheduledVisitsCount?: number;
   leadsByProject: Array<{
     projectTitle: string;
     slug: string | null;
@@ -131,6 +145,7 @@ export interface CrmAnalyticsResponse {
     followUpDate: string;
     projectTitle: string;
   }>;
+  upcomingVisits?: UpcomingScheduleItem[];
   inventorySummary: {
     totalUnits: number;
     availableUnits: number;

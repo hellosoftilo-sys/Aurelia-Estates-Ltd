@@ -23,6 +23,8 @@ export function LeadFormModal({ isOpen, properties, onClose, onCreate }: LeadFor
   const [email, setEmail] = useState('');
   const [propertyId, setPropertyId] = useState('');
   const [preferredProperty, setPreferredProperty] = useState('');
+  const [visitDate, setVisitDate] = useState('');
+  const [followUpDate, setFollowUpDate] = useState('');
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +36,8 @@ export function LeadFormModal({ isOpen, properties, onClose, onCreate }: LeadFor
     setEmail('');
     setPropertyId('');
     setPreferredProperty('');
+    setVisitDate('');
+    setFollowUpDate('');
     setMessage('');
     setError(null);
   }, [isOpen]);
@@ -55,10 +59,12 @@ export function LeadFormModal({ isOpen, properties, onClose, onCreate }: LeadFor
         email: email.trim() || undefined,
         propertyId: propertyId || undefined,
         preferredProperty: preferredProperty.trim() || undefined,
+        visitDate: visitDate || undefined,
+        followUpDate: followUpDate || undefined,
         message: message.trim() || undefined,
         source: 'Walk-in',
         priority: 'MEDIUM',
-        status: 'NEW',
+        status: visitDate ? 'VISIT_SCHEDULED' : 'NEW',
       });
       onClose();
     } catch (err) {
@@ -119,6 +125,32 @@ export function LeadFormModal({ isOpen, properties, onClose, onCreate }: LeadFor
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className={LABEL_CLASS}>Site Visit Date (Optional)</label>
+            <input
+              type="date"
+              value={visitDate}
+              onChange={(e) => setVisitDate(e.target.value)}
+              className={INPUT_CLASS}
+            />
+            {visitDate ? (
+              <p className="mt-1 text-[11px] text-emerald-700">
+                Auto-marks customer as Visit Scheduled
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <label className={LABEL_CLASS}>Follow-up Reminder (Optional)</label>
+            <input
+              type="date"
+              value={followUpDate}
+              onChange={(e) => setFollowUpDate(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
         </div>
 
         <div>
