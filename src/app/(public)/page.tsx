@@ -10,7 +10,7 @@ import {
   getPropertyLocations,
 } from '@/services/properties/properties.service';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [company, featured, locations] = await Promise.all([
@@ -55,6 +55,8 @@ export default async function HomePage() {
           <img
             src="/images/hero-luxury.jpg"
             alt="Aurelia Estates Luxury Architecture"
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover opacity-75"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/65 to-obsidian/35" />

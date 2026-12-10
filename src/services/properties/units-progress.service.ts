@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { FALLBACK_PROPERTIES } from '@/lib/constants';
 import { buildFallbackMilestones } from '@/lib/fallback-progress';
 import { buildFallbackUnits } from '@/lib/fallback-units';
@@ -21,8 +21,9 @@ export async function getPropertyUnits(
   slugOrId: string,
 ): Promise<PropertyUnitsResponse> {
   try {
-    const res = await serverFetch.get(
+    const res = await serverFetch.publicGet(
       `/properties/${encodeURIComponent(slugOrId)}/units`,
+      { revalidate: 0 },
     );
     return await unwrapResponse<PropertyUnitsResponse>(res);
   } catch {
@@ -51,6 +52,7 @@ export async function createPropertyUnit(
     { body: JSON.stringify(payload) },
   );
   const unit = await unwrapResponse<PropertyUnit>(res);
+  revalidateTag('properties');
   revalidatePath('/properties', 'layout');
   return unit;
 }
@@ -65,6 +67,7 @@ export async function updatePropertyUnit(
     { body: JSON.stringify(payload) },
   );
   const unit = await unwrapResponse<PropertyUnit>(res);
+  revalidateTag('properties');
   revalidatePath('/properties', 'layout');
   return unit;
 }
@@ -77,6 +80,7 @@ export async function deletePropertyUnit(
     `/properties/${encodeURIComponent(propertyId)}/units/${encodeURIComponent(unitId)}`,
   );
   const result = await unwrapResponse<{ deleted: boolean }>(res);
+  revalidateTag('properties');
   revalidatePath('/properties', 'layout');
   return result;
 }
@@ -85,8 +89,9 @@ export async function getPropertyProgress(
   slugOrId: string,
 ): Promise<PropertyProgressResponse> {
   try {
-    const res = await serverFetch.get(
+    const res = await serverFetch.publicGet(
       `/properties/${encodeURIComponent(slugOrId)}/progress`,
+      { revalidate: 0 },
     );
     return await unwrapResponse<PropertyProgressResponse>(res);
   } catch {
@@ -114,6 +119,7 @@ export async function createPropertyMilestone(
     { body: JSON.stringify(payload) },
   );
   const milestone = await unwrapResponse<ConstructionMilestone>(res);
+  revalidateTag('properties');
   revalidatePath('/properties', 'layout');
   return milestone;
 }
@@ -128,6 +134,7 @@ export async function updatePropertyMilestone(
     { body: JSON.stringify(payload) },
   );
   const milestone = await unwrapResponse<ConstructionMilestone>(res);
+  revalidateTag('properties');
   revalidatePath('/properties', 'layout');
   return milestone;
 }
@@ -140,6 +147,7 @@ export async function deletePropertyMilestone(
     `/properties/${encodeURIComponent(propertyId)}/progress/${encodeURIComponent(milestoneId)}`,
   );
   const result = await unwrapResponse<{ deleted: boolean }>(res);
+  revalidateTag('properties');
   revalidatePath('/properties', 'layout');
   return result;
 }

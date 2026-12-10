@@ -40,11 +40,18 @@ function BookingsManager() {
   const [statusFilter, setStatusFilter] = useState<'' | InquiryStatus>('');
   const [onlyScheduled, setOnlyScheduled] = useState(false);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const hasLoadedRef = useRef(false);
+  const propertiesLoadedRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const loadData = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
@@ -55,13 +62,18 @@ function BookingsManager() {
         getAdminInquiries({
           limit: 100,
           status: statusFilter || undefined,
-          search: search.trim() || undefined,
+          search: debouncedSearch || undefined,
         }),
-        getProperties({ limit: 50 }, { allowFallback: false }).catch(() => null),
+        propertiesLoadedRef.current
+          ? Promise.resolve(null)
+          : getProperties({ limit: 50 }, { allowFallback: false }).catch(() => null),
       ]);
       setInquiries(inqRes.items);
       setCounts(inqRes.counts);
-      if (propRes) setProperties(propRes.items);
+      if (propRes) {
+        setProperties(propRes.items);
+        propertiesLoadedRef.current = true;
+      }
       hasLoadedRef.current = true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load customer leads.');
@@ -69,7 +81,7 @@ function BookingsManager() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, debouncedSearch]);
 
   useEffect(() => {
     loadData();

@@ -30,6 +30,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
         <img
           src={coverImage}
           alt={property.title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-2">

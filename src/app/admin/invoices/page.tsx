@@ -48,12 +48,18 @@ function PaymentsOverview() {
   const [summary, setSummary] = useState<InvoiceSummary>(EMPTY_SUMMARY);
   const [statusFilter, setStatusFilter] = useState<'' | InvoiceStatus>('');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
   const [receiptInvoice, setReceiptInvoice] = useState<Invoice | null>(null);
   const hasLoadedRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const loadPayments = useCallback(async () => {
     if (!hasLoadedRef.current) setLoading(true);
@@ -63,7 +69,7 @@ function PaymentsOverview() {
       const res = await getAdminInvoices({
         limit: 100,
         status: statusFilter || undefined,
-        search: search.trim() || undefined,
+        search: debouncedSearch || undefined,
       });
       setInvoices(res.items);
       setSummary(res.summary);
@@ -74,7 +80,7 @@ function PaymentsOverview() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, debouncedSearch]);
 
   useEffect(() => {
     loadPayments();

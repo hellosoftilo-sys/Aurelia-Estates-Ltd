@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { serverFetch } from '@/lib/serverFetch';
 import type {
   CreateInvoicePayload,
@@ -39,6 +39,7 @@ export async function createInvoice(
     body: JSON.stringify(payload),
   });
   const created = await unwrapResponse<Invoice>(res);
+  revalidateTag('properties');
   revalidatePath('/admin');
   revalidatePath('/admin/inquiries');
   revalidatePath('/admin/invoices');
@@ -54,6 +55,7 @@ export async function updateInvoice(
     body: JSON.stringify(payload),
   });
   const updated = await unwrapResponse<Invoice>(res);
+  revalidateTag('properties');
   revalidatePath('/admin');
   revalidatePath('/admin/inquiries');
   revalidatePath('/admin/invoices');
@@ -70,6 +72,7 @@ export async function recordInvoicePayment(
     { body: JSON.stringify(payload) },
   );
   const updated = await unwrapResponse<Invoice>(res);
+  revalidateTag('properties');
   revalidatePath('/admin');
   revalidatePath('/admin/inquiries');
   revalidatePath('/admin/invoices');
@@ -80,6 +83,7 @@ export async function recordInvoicePayment(
 export async function deleteInvoice(id: string): Promise<{ deleted: boolean }> {
   const res = await serverFetch.delete(`/invoices/${encodeURIComponent(id)}`);
   const result = await unwrapResponse<{ deleted: boolean }>(res);
+  revalidateTag('properties');
   revalidatePath('/admin');
   revalidatePath('/admin/inquiries');
   revalidatePath('/admin/invoices');

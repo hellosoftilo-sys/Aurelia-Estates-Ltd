@@ -10,7 +10,7 @@ import {
 } from '@/services/properties/properties.service';
 import type { PropertyStatus, PropertyType } from '@/types';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PropertiesPageProps {
   searchParams: Promise<{

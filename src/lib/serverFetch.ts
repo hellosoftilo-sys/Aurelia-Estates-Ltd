@@ -193,7 +193,61 @@ const serverFetchHelper = async (
   }
 };
 
+export interface PublicFetchCacheOptions {
+  revalidate?: number;
+  tags?: string[];
+}
+
+const publicGetHelper = async (
+  endpoint: string,
+  cacheOptions: PublicFetchCacheOptions = {},
+): Promise<Response> => {
+  const requestUrl = buildBackendUrl(endpoint);
+  if (!requestUrl) {
+    return new Response(
+      JSON.stringify({
+        code: 'CONFIG_ERROR',
+        message: 'Backend URL is missing or invalid',
+      }),
+      {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
+  }
+
+  const revalidate = cacheOptions.revalidate ?? 60;
+
+  try {
+    if (revalidate <= 0) {
+      return await fetch(requestUrl, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+    }
+    return await fetch(requestUrl, {
+      method: 'GET',
+      next: {
+        revalidate,
+        ...(cacheOptions.tags?.length ? { tags: cacheOptions.tags } : {}),
+      },
+    });
+  } catch {
+    return new Response(
+      JSON.stringify({
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'Unable to reach Aurelia Estates backend server',
+      }),
+      {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
+  }
+};
+
 export const serverFetch = {
+  publicGet: publicGetHelper,
   get: async (endpoint: string, options: RequestInit = {}): Promise<Response> =>
     serverFetchHelper(endpoint, { ...options, method: 'GET' }),
   post: async (endpoint: string, options: RequestInit = {}): Promise<Response> =>

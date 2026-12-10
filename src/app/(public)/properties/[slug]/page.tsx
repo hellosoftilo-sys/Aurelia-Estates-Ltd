@@ -6,10 +6,10 @@ import { RelatedPropertiesSection } from '@/components/property/RelatedPropertie
 import { getCompanyInfo } from '@/services/company/company.service';
 import {
   getPropertyBySlug,
-  getRelatedProperties,
+  getRelatedPropertiesBySlug,
 } from '@/services/properties/properties.service';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PropertyDetailsPageProps {
   params: Promise<{ slug: string }>;
@@ -17,16 +17,15 @@ interface PropertyDetailsPageProps {
 
 export default async function PropertyDetailsPage({ params }: PropertyDetailsPageProps) {
   const { slug } = await params;
-  const [property, company] = await Promise.all([
+  const [property, company, relatedProperties] = await Promise.all([
     getPropertyBySlug(slug),
     getCompanyInfo(),
+    getRelatedPropertiesBySlug(slug),
   ]);
 
   if (!property) {
     notFound();
   }
-
-  const relatedProperties = await getRelatedProperties(property);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

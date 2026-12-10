@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { FALLBACK_PROPERTIES } from '@/lib/constants';
 import { buildFallbackMilestones } from '@/lib/fallback-progress';
 import { buildFallbackUnits } from '@/lib/fallback-units';
@@ -86,7 +86,11 @@ export async function getProperties(
   });
 
   try {
-    const res = await serverFetch.get(`/properties${qs}`);
+    const isAdminFresh = options.allowFallback === false;
+    const res = await serverFetch.publicGet(`/properties${qs}`, {
+      revalidate: isAdminFresh ? 0 : 60,
+      tags: ['properties'],
+    });
     return await unwrapResponse<PaginatedResult<Property>>(res);
   } catch (error) {
     if (options.allowFallback !== false) {
@@ -98,7 +102,10 @@ export async function getProperties(
 
 export async function getFeaturedProperties(): Promise<Property[]> {
   try {
-    const res = await serverFetch.get('/properties/featured');
+    const res = await serverFetch.publicGet('/properties/featured', {
+      revalidate: 60,
+      tags: ['properties'],
+    });
     return await unwrapResponse<Property[]>(res);
   } catch {
     return FALLBACK_PROPERTIES.filter((p) => p.isFeatured);
@@ -107,7 +114,10 @@ export async function getFeaturedProperties(): Promise<Property[]> {
 
 export async function getPropertyLocations(): Promise<string[]> {
   try {
-    const res = await serverFetch.get('/properties/locations');
+    const res = await serverFetch.publicGet('/properties/locations', {
+      revalidate: 120,
+      tags: ['properties'],
+    });
     return await unwrapResponse<string[]>(res);
   } catch {
     return Array.from(new Set(FALLBACK_PROPERTIES.map((p) => p.location))).sort();
@@ -116,7 +126,10 @@ export async function getPropertyLocations(): Promise<string[]> {
 
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
   try {
-    const res = await serverFetch.get(`/properties/${encodeURIComponent(slug)}`);
+    const res = await serverFetch.publicGet(`/properties/${encodeURIComponent(slug)}`, {
+      revalidate: 60,
+      tags: ['properties'],
+    });
     return await unwrapResponse<Property>(res);
   } catch {
     const found = FALLBACK_PROPERTIES.find((p) => p.slug === slug || p.id === slug);
@@ -131,8 +144,9 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
 
 export async function getRelatedProperties(property: Property): Promise<Property[]> {
   try {
-    const res = await serverFetch.get(
+    const res = await serverFetch.publicGet(
       `/properties/${encodeURIComponent(property.slug)}/related`,
+      { revalidate: 60, tags: ['properties'] },
     );
     return await unwrapResponse<Property[]>(res);
   } catch {
@@ -147,6 +161,32 @@ export async function getRelatedProperties(property: Property): Promise<Property
   }
 }
 
+export async function getRelatedPropertiesBySlug(
+  slug: string,
+  fallbackCurrent?: Property | null,
+): Promise<Property[]> {
+  try {
+    const res = await serverFetch.publicGet(
+      `/properties/${encodeURIComponent(slug)}/related`,
+      { revalidate: 60, tags: ['properties'] },
+    );
+    return await unwrapResponse<Property[]>(res);
+  } catch {
+    const current =
+      fallbackCurrent ??
+      FALLBACK_PROPERTIES.find((p) => p.slug === slug || p.id === slug);
+    if (!current) return FALLBACK_PROPERTIES.slice(0, 3);
+    return FALLBACK_PROPERTIES.filter((p) => p.id !== current.id && p.slug !== current.slug)
+      .map((candidate) => ({
+        candidate,
+        score: scoreRelatedProperty(current, candidate),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((entry) => entry.candidate);
+  }
+}
+
 export async function createProperty(
   payload: CreatePropertyPayload,
 ): Promise<Property> {
@@ -154,6 +194,7 @@ export async function createProperty(
     body: JSON.stringify(payload),
   });
   const created = await unwrapResponse<Property>(res);
+  revalidateTag('properties');
   revalidatePath('/');
   revalidatePath('/properties');
   revalidatePath('/admin/properties');
@@ -168,6 +209,7 @@ export async function updateProperty(
     body: JSON.stringify(payload),
   });
   const updated = await unwrapResponse<Property>(res);
+  revalidateTag('properties');
   revalidatePath('/');
   revalidatePath('/properties');
   revalidatePath(`/properties/${updated.slug}`);
@@ -180,6 +222,7 @@ export async function togglePropertyFeatured(id: string): Promise<Property> {
     `/properties/${encodeURIComponent(id)}/toggle-featured`,
   );
   const updated = await unwrapResponse<Property>(res);
+  revalidateTag('properties');
   revalidatePath('/');
   revalidatePath('/properties');
   revalidatePath('/admin/properties');
@@ -189,6 +232,7 @@ export async function togglePropertyFeatured(id: string): Promise<Property> {
 export async function deleteProperty(id: string): Promise<{ deleted: boolean }> {
   const res = await serverFetch.delete(`/properties/${encodeURIComponent(id)}`);
   const result = await unwrapResponse<{ deleted: boolean }>(res);
+  revalidateTag('properties');
   revalidatePath('/');
   revalidatePath('/properties');
   revalidatePath('/admin/properties');
