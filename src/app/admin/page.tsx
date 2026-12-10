@@ -5,9 +5,12 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AdminGuard } from '@/components/admin/AdminGuard';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
-import { getAdminInquiries, getCrmAnalytics } from '@/lib/api';
 import { INQUIRY_STATUS_LABELS } from '@/lib/constants';
 import { formatBdtCompact } from '@/lib/formatters';
+import {
+  getAdminInquiries,
+  getCrmAnalytics,
+} from '@/services/inquiries/inquiries.service';
 import type { CrmAnalyticsResponse, Inquiry, InquiryStatus } from '@/types';
 
 const STATUS_BADGE: Record<InquiryStatus, BadgeVariant> = {
@@ -18,19 +21,19 @@ const STATUS_BADGE: Record<InquiryStatus, BadgeVariant> = {
   CLOSED: 'slate',
 };
 
-function OverviewContent({ token, userName }: { token: string; userName: string }) {
+function OverviewContent({ userName }: { userName: string }) {
   const [analytics, setAnalytics] = useState<CrmAnalyticsResponse | null>(null);
   const [recentLeads, setRecentLeads] = useState<Inquiry[]>([]);
 
   useEffect(() => {
     Promise.all([
-      getCrmAnalytics(token).catch(() => null),
-      getAdminInquiries(token, { limit: 5 }).catch(() => null),
+      getCrmAnalytics().catch(() => null),
+      getAdminInquiries({ limit: 5 }).catch(() => null),
     ]).then(([analyticsRes, leadsRes]) => {
       if (analyticsRes) setAnalytics(analyticsRes);
       if (leadsRes) setRecentLeads(leadsRes.items);
     });
-  }, [token]);
+  }, []);
 
   const projects = analytics?.projectsSummary;
   const inv = analytics?.inventorySummary;
@@ -144,7 +147,7 @@ function OverviewContent({ token, userName }: { token: string; userName: string 
 export default function AdminDashboardPage() {
   return (
     <AdminGuard>
-      {({ token, userName }) => <OverviewContent token={token} userName={userName} />}
+      {({ userName }) => <OverviewContent userName={userName} />}
     </AdminGuard>
   );
 }

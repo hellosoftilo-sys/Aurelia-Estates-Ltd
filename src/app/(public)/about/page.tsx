@@ -2,7 +2,7 @@ import { Award, Building2, CheckCircle2, Compass, ShieldCheck } from 'lucide-rea
 import Link from 'next/link';
 import { SectionHeader } from '@/components/shared/SectionHeader';
 import { Button } from '@/components/ui/Button';
-import { getCompanyInfo } from '@/lib/api';
+import { getCompanyInfo } from '@/services/company/company.service';
 
 export const dynamic = 'force-dynamic';
 

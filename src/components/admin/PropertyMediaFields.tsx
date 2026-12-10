@@ -3,10 +3,9 @@
 import { Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
-import { uploadBrochure, uploadImage } from '@/lib/api';
+import { uploadBrochure, uploadImage } from '@/services/uploads/uploads.service';
 
 interface PropertyMediaFieldsProps {
-  token: string;
   exteriorUrl: string;
   interiorUrl: string;
   floorPlanImage: string;
@@ -15,7 +14,6 @@ interface PropertyMediaFieldsProps {
 }
 
 export function PropertyMediaFields({
-  token,
   exteriorUrl,
   interiorUrl,
   floorPlanImage,
@@ -34,10 +32,12 @@ export function PropertyMediaFields({
     setUploadError(null);
     setUploadingField(field);
     try {
+      const formData = new FormData();
+      formData.append('file', file);
       const result =
         kind === 'brochure'
-          ? await uploadBrochure(file, token)
-          : await uploadImage(file, token);
+          ? await uploadBrochure(formData)
+          : await uploadImage(formData);
       onChange(field, result.url);
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'File upload failed.');

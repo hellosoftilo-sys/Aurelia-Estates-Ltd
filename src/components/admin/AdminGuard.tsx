@@ -1,17 +1,22 @@
 'use client';
 
+import type { AdminUser } from '@/types';
 import { useAdminAuth } from './AdminShell';
 
 interface AdminGuardProps {
-  children: (ctx: { token: string; userName: string; userEmail: string }) => React.ReactNode;
+  children: (ctx: {
+    user: AdminUser;
+    userName: string;
+    userEmail: string;
+  }) => React.ReactNode;
 }
 
 export function AdminGuard({ children }: AdminGuardProps) {
-  const { token, user, isAuthenticated } = useAdminAuth();
+  const { user, isAuthenticated } = useAdminAuth();
 
-  if (!isAuthenticated || !token || !user) {
+  if (!isAuthenticated || !user) {
     return null;
   }
 
-  return <>{children({ token, userName: user.name, userEmail: user.email })}</>;
+  return <>{children({ user, userName: user.name, userEmail: user.email })}</>;
 }

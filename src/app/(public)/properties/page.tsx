@@ -4,7 +4,10 @@ import { PropertyFilter } from '@/components/property/PropertyFilter';
 import { SectionHeader } from '@/components/shared/SectionHeader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { getProperties, getPropertyLocations } from '@/lib/api';
+import {
+  getProperties,
+  getPropertyLocations,
+} from '@/services/properties/properties.service';
 import type { PropertyStatus, PropertyType } from '@/types';
 
 export const dynamic = 'force-dynamic';

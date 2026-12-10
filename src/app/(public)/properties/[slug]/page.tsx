@@ -3,7 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PropertyDetailsWorkspace } from '@/components/property/PropertyDetailsWorkspace';
 import { RelatedPropertiesSection } from '@/components/property/RelatedPropertiesSection';
-import { getCompanyInfo, getPropertyBySlug, getRelatedProperties } from '@/lib/api';
+import { getCompanyInfo } from '@/services/company/company.service';
+import {
+  getPropertyBySlug,
+  getRelatedProperties,
+} from '@/services/properties/properties.service';
 
 export const dynamic = 'force-dynamic';
 

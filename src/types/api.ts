@@ -1,3 +1,5 @@
+export type { StaffRole, StaffUser } from './auth';
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;

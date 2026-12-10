@@ -10,21 +10,19 @@ import {
   deletePropertyMilestone,
   getPropertyProgress,
   updatePropertyMilestone,
-} from '@/lib/api';
+} from '@/services/properties/units-progress.service';
 import type { ConstructionMilestone, Property } from '@/types';
 
 interface ProgressManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   property: Property | null;
-  token: string;
 }
 
 export function ProgressManagerModal({
   isOpen,
   onClose,
   property,
-  token,
 }: ProgressManagerModalProps) {
   const [milestones, setMilestones] = useState<ConstructionMilestone[]>([]);
   const [overall, setOverall] = useState(0);
@@ -93,7 +91,6 @@ export function ProgressManagerModal({
           updateDate: ms.updateDate,
           summary: ms.summary,
         },
-        token,
       );
       await loadProgress();
     } catch (err) {
@@ -105,7 +102,7 @@ export function ProgressManagerModal({
 
   const handleDeleteRow = async (id: string, name: string) => {
     if (!property || !window.confirm(`Delete phase "${name}"?`)) return;
-    await deletePropertyMilestone(property.id, id, token);
+    await deletePropertyMilestone(property.id, id);
     await loadProgress();
   };
 
@@ -126,7 +123,6 @@ export function ProgressManagerModal({
           updateDate: newDate.trim(),
           summary: newSummary.trim(),
         },
-        token,
       );
       await loadProgress();
     } catch (err) {

@@ -10,21 +10,19 @@ import {
   deletePropertyUnit,
   getPropertyUnits,
   updatePropertyUnit,
-} from '@/lib/api';
+} from '@/services/properties/units-progress.service';
 import type { Property, PropertyUnit, UnitStatus, UnitSummary } from '@/types';
 
 interface UnitManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   property: Property | null;
-  token: string;
 }
 
 export function UnitManagerModal({
   isOpen,
   onClose,
   property,
-  token,
 }: UnitManagerModalProps) {
   const [units, setUnits] = useState<PropertyUnit[]>([]);
   const [summary, setSummary] = useState<UnitSummary>({
@@ -69,7 +67,7 @@ export function UnitManagerModal({
   const handleStatusChange = async (unitId: string, status: UnitStatus) => {
     if (!property) return;
     try {
-      await updatePropertyUnit(property.id, unitId, { status }, token);
+      await updatePropertyUnit(property.id, unitId, { status });
       await loadUnits();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update unit status.');
@@ -79,7 +77,7 @@ export function UnitManagerModal({
   const handleDelete = async (unitId: string, code: string) => {
     if (!property || !window.confirm(`Delete unit ${code}?`)) return;
     try {
-      await deletePropertyUnit(property.id, unitId, token);
+      await deletePropertyUnit(property.id, unitId);
       await loadUnits();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to delete unit.');
@@ -106,7 +104,6 @@ export function UnitManagerModal({
           priceLabel: priceLabel.trim(),
           status: 'AVAILABLE',
         },
-        token,
       );
       await loadUnits();
     } catch (err) {

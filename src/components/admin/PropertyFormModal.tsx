@@ -13,7 +13,6 @@ import { PropertyMediaFields } from './PropertyMediaFields';
 interface PropertyFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  token: string;
   initialProperty: Property | null;
   onSubmit: (payload: CreatePropertyPayload) => Promise<void>;
 }
@@ -21,7 +20,6 @@ interface PropertyFormModalProps {
 export function PropertyFormModal({
   isOpen,
   onClose,
-  token,
   initialProperty,
   onSubmit,
 }: PropertyFormModalProps) {
@@ -188,7 +186,6 @@ export function PropertyFormModal({
         <Input label="Google Maps Embed URL *" value={mapEmbedUrl} onChange={(e) => setMapEmbedUrl(e.target.value)} required />
 
         <PropertyMediaFields
-          token={token}
           exteriorUrl={exteriorUrl}
           interiorUrl={interiorUrl}
           floorPlanImage={floorPlanImage}

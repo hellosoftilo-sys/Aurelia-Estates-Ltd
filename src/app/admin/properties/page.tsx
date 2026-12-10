@@ -15,10 +15,10 @@ import {
   getProperties,
   togglePropertyFeatured,
   updateProperty,
-} from '@/lib/api';
+} from '@/services/properties/properties.service';
 import type { CreatePropertyPayload, Property } from '@/types';
 
-function PropertiesManager({ token }: { token: string }) {
+function PropertiesManager() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,21 +46,21 @@ function PropertiesManager({ token }: { token: string }) {
 
   const handleSave = async (payload: CreatePropertyPayload) => {
     if (editingProperty) {
-      await updateProperty(editingProperty.id, payload, token);
+      await updateProperty(editingProperty.id, payload);
     } else {
-      await createProperty(payload, token);
+      await createProperty(payload);
     }
     await loadProperties();
   };
 
   const handleToggleFeatured = async (property: Property) => {
-    await togglePropertyFeatured(property.id, token);
+    await togglePropertyFeatured(property.id);
     await loadProperties();
   };
 
   const handleDelete = async (property: Property) => {
     if (!window.confirm(`Delete "${property.title}" permanently?`)) return;
-    await deleteProperty(property.id, token);
+    await deleteProperty(property.id);
     await loadProperties();
   };
 
@@ -116,7 +116,6 @@ function PropertiesManager({ token }: { token: string }) {
       <PropertyFormModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        token={token}
         initialProperty={editingProperty}
         onSubmit={handleSave}
       />
@@ -125,19 +124,17 @@ function PropertiesManager({ token }: { token: string }) {
         isOpen={Boolean(unitsProperty)}
         onClose={() => setUnitsProperty(null)}
         property={unitsProperty}
-        token={token}
       />
 
       <ProgressManagerModal
         isOpen={Boolean(progressProperty)}
         onClose={() => setProgressProperty(null)}
         property={progressProperty}
-        token={token}
       />
     </div>
   );
 }
 
 export default function AdminPropertiesPage() {
-  return <AdminGuard>{({ token }) => <PropertiesManager token={token} />}</AdminGuard>;
+  return <AdminGuard>{() => <PropertiesManager />}</AdminGuard>;
 }

@@ -14,19 +14,21 @@ import { MoneyReceiptModal } from '@/components/admin/MoneyReceiptModal';
 import { RecordPaymentModal } from '@/components/admin/RecordPaymentModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import {
-  createInvoice,
-  deleteInquiry,
-  deleteInvoice,
-  getAdminInquiryById,
-  getProperties,
-  recordInvoicePayment,
-  updateInquiryStatus,
-  updateInvoice,
-} from '@/lib/api';
 import { INQUIRY_STAGE_ORDER, INQUIRY_STATUS_LABELS } from '@/lib/constants';
 import { buildWhatsAppUrl, formatBdtCompact } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
+import {
+  deleteInquiry,
+  getAdminInquiryById,
+  updateInquiryStatus,
+} from '@/services/inquiries/inquiries.service';
+import {
+  createInvoice,
+  deleteInvoice,
+  recordInvoicePayment,
+  updateInvoice,
+} from '@/services/invoices/invoices.service';
+import { getProperties } from '@/services/properties/properties.service';
 import type {
   CreateInvoicePayload,
   InquiryDetail,
@@ -38,7 +40,7 @@ import type {
   UpdateInvoicePayload,
 } from '@/types';
 
-function CustomerWorkspace({ id, token }: { id: string; token: string }) {
+function CustomerWorkspace({ id }: { id: string }) {
   const router = useRouter();
   const [lead, setLead] = useState<InquiryDetail | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -57,7 +59,7 @@ function CustomerWorkspace({ id, token }: { id: string; token: string }) {
     setError(null);
     try {
       const [detailRes, propsRes] = await Promise.all([
-        getAdminInquiryById(id, token),
+        getAdminInquiryById(id),
         getProperties({ limit: 50 }, { allowFallback: false }).catch(() => null),
       ]);
       setLead(detailRes);
@@ -67,14 +69,14 @@ function CustomerWorkspace({ id, token }: { id: string; token: string }) {
     } finally {
       setLoading(false);
     }
-  }, [id, token]);
+  }, [id]);
 
   useEffect(() => {
     loadWorkspace();
   }, [loadWorkspace]);
 
   const handleLeadUpdate = async (payload: UpdateInquiryStatusPayload) => {
-    await updateInquiryStatus(id, payload, token);
+    await updateInquiryStatus(id, payload);
     await loadWorkspace();
   };
 
@@ -86,28 +88,28 @@ function CustomerWorkspace({ id, token }: { id: string; token: string }) {
 
   const handleDeleteLead = async () => {
     if (!window.confirm('Delete this customer record permanently?')) return;
-    await deleteInquiry(id, token);
+    await deleteInquiry(id);
     router.push('/admin/inquiries');
   };
 
   const handleCreateInvoice = async (payload: CreateInvoicePayload) => {
-    await createInvoice(payload, token);
+    await createInvoice(payload);
     await loadWorkspace();
   };
 
   const handleUpdateInvoice = async (invoiceId: string, payload: UpdateInvoicePayload) => {
-    await updateInvoice(invoiceId, payload, token);
+    await updateInvoice(invoiceId, payload);
     await loadWorkspace();
   };
 
   const handleTakePayment = async (invoiceId: string, payload: RecordPaymentPayload) => {
-    await recordInvoicePayment(invoiceId, payload, token);
+    await recordInvoicePayment(invoiceId, payload);
     await loadWorkspace();
   };
 
   const handleDeleteInvoice = async (invoiceId: string) => {
     if (!window.confirm('Delete this bill permanently?')) return;
-    await deleteInvoice(invoiceId, token);
+    await deleteInvoice(invoiceId);
     await loadWorkspace();
   };
 
@@ -299,7 +301,7 @@ export default function AdminLeadDetailPage() {
 
   return (
     <AdminGuard>
-      {({ token }) => (leadId ? <CustomerWorkspace id={leadId} token={token} /> : null)}
+      {() => (leadId ? <CustomerWorkspace id={leadId} /> : null)}
     </AdminGuard>
   );
 }

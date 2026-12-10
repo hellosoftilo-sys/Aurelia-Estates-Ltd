@@ -8,7 +8,8 @@ import { useAdminAuth } from '@/components/admin/AdminShell';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { loginAdmin } from '@/lib/api';
+import { getDefaultDashboard } from '@/lib/auth-utils';
+import { loginAdmin } from '@/services/auth/auth.service';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -24,8 +25,9 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       const result = await loginAdmin({ email, password });
-      setSession(result.accessToken, result.user);
-      router.push('/admin');
+      setSession(result.user);
+      router.push(getDefaultDashboard(result.user.role));
+      router.refresh();
     } catch (err) {
       setError(
         err instanceof Error

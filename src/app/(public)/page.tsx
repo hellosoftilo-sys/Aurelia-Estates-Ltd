@@ -4,11 +4,11 @@ import { HeroQuickFilter } from '@/components/property/HeroQuickFilter';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { SectionHeader } from '@/components/shared/SectionHeader';
 import { Button } from '@/components/ui/Button';
+import { getCompanyInfo } from '@/services/company/company.service';
 import {
-  getCompanyInfo,
   getFeaturedProperties,
   getPropertyLocations,
-} from '@/lib/api';
+} from '@/services/properties/properties.service';
 
 export const dynamic = 'force-dynamic';
 

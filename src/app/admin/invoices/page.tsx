@@ -17,10 +17,10 @@ import { MoneyReceiptModal } from '@/components/admin/MoneyReceiptModal';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { getAdminInvoices } from '@/lib/api';
 import { INVOICE_STATUS_LABELS } from '@/lib/constants';
 import { formatBdt, formatBdtCompact } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
+import { getAdminInvoices } from '@/services/invoices/invoices.service';
 import type { Invoice, InvoiceStatus, InvoiceSummary } from '@/types';
 
 const STATUS_BADGE: Record<InvoiceStatus, BadgeVariant> = {
@@ -43,7 +43,7 @@ const EMPTY_SUMMARY: InvoiceSummary = {
   overdueCount: 0,
 };
 
-function PaymentsOverview({ token }: { token: string }) {
+function PaymentsOverview() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [summary, setSummary] = useState<InvoiceSummary>(EMPTY_SUMMARY);
   const [statusFilter, setStatusFilter] = useState<'' | InvoiceStatus>('');
@@ -60,7 +60,7 @@ function PaymentsOverview({ token }: { token: string }) {
     else setRefreshing(true);
     setError(null);
     try {
-      const res = await getAdminInvoices(token, {
+      const res = await getAdminInvoices({
         limit: 100,
         status: statusFilter || undefined,
         search: search.trim() || undefined,
@@ -74,7 +74,7 @@ function PaymentsOverview({ token }: { token: string }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token, statusFilter, search]);
+  }, [statusFilter, search]);
 
   useEffect(() => {
     loadPayments();
@@ -280,5 +280,5 @@ function PaymentsOverview({ token }: { token: string }) {
 }
 
 export default function AdminInvoicesPage() {
-  return <AdminGuard>{({ token }) => <PaymentsOverview token={token} />}</AdminGuard>;
+  return <AdminGuard>{() => <PaymentsOverview />}</AdminGuard>;
 }

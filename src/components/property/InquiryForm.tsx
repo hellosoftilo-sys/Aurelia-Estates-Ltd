@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
-import { createInquiry } from '@/lib/api';
+import { createInquiry } from '@/services/inquiries/inquiries.service';
 
 interface InquiryFormProps {
   propertyId?: string;

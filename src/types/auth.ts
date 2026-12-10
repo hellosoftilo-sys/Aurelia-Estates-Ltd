@@ -1,10 +1,16 @@
+export type AdminRole = 'SUPER_ADMIN' | 'ADMIN';
+
 export interface AdminUser {
   id: string;
   email: string;
   name: string;
-  role: 'SUPER_ADMIN' | 'ADMIN';
+  role: AdminRole;
+  status?: 'ACTIVE' | 'INACTIVE';
   createdAt?: string;
 }
+
+export type StaffRole = AdminRole;
+export type StaffUser = AdminUser;
 
 export interface LoginPayload {
   email: string;
@@ -13,6 +19,7 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   accessToken: string;
+  refreshToken?: string;
   user: AdminUser;
 }
 

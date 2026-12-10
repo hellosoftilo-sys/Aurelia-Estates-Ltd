@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { getPropertyUnits } from '@/lib/api';
 import { INVOICE_PAYMENT_METHODS } from '@/lib/constants';
 import { formatBdtCompact } from '@/lib/formatters';
+import { getPropertyUnits } from '@/services/properties/units-progress.service';
 import type {
   CreateInvoicePayload,
   Inquiry,

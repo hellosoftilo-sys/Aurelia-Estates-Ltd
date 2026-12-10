@@ -7,15 +7,15 @@ import { InquiryTable } from '@/components/admin/InquiryTable';
 import { LeadFormModal } from '@/components/admin/LeadFormModal';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { INQUIRY_STAGE_ORDER, INQUIRY_STATUS_LABELS } from '@/lib/constants';
+import { cn } from '@/lib/utils';
 import {
   createAdminInquiry,
   deleteInquiry,
   getAdminInquiries,
-  getProperties,
   updateInquiryStatus,
-} from '@/lib/api';
-import { INQUIRY_STAGE_ORDER, INQUIRY_STATUS_LABELS } from '@/lib/constants';
-import { cn } from '@/lib/utils';
+} from '@/services/inquiries/inquiries.service';
+import { getProperties } from '@/services/properties/properties.service';
 import type {
   AdminCreateInquiryPayload,
   Inquiry,
@@ -33,7 +33,7 @@ const EMPTY_COUNTS: InquiryCounts = {
   TOTAL: 0,
 };
 
-function BookingsManager({ token }: { token: string }) {
+function BookingsManager() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const [counts, setCounts] = useState<InquiryCounts>(EMPTY_COUNTS);
@@ -51,7 +51,7 @@ function BookingsManager({ token }: { token: string }) {
     setError(null);
     try {
       const [inqRes, propRes] = await Promise.all([
-        getAdminInquiries(token, {
+        getAdminInquiries({
           limit: 100,
           status: statusFilter || undefined,
           search: search.trim() || undefined,
@@ -68,7 +68,7 @@ function BookingsManager({ token }: { token: string }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token, statusFilter, search]);
+  }, [statusFilter, search]);
 
   useEffect(() => {
     loadData();
@@ -88,7 +88,7 @@ function BookingsManager({ token }: { token: string }) {
       }));
     }
     try {
-      await updateInquiryStatus(id, { status: nextStatus }, token);
+      await updateInquiryStatus(id, { status: nextStatus });
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status.');
@@ -97,13 +97,13 @@ function BookingsManager({ token }: { token: string }) {
   };
 
   const handleCreateLead = async (payload: AdminCreateInquiryPayload) => {
-    await createAdminInquiry(payload, token);
+    await createAdminInquiry(payload);
     await loadData();
   };
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Delete this customer record permanently?')) return;
-    await deleteInquiry(id, token);
+    await deleteInquiry(id);
     await loadData();
   };
 
@@ -202,5 +202,5 @@ function BookingsManager({ token }: { token: string }) {
 }
 
 export default function AdminInquiriesPage() {
-  return <AdminGuard>{({ token }) => <BookingsManager token={token} />}</AdminGuard>;
+  return <AdminGuard>{() => <BookingsManager />}</AdminGuard>;
 }

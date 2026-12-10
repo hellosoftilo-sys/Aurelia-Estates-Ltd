@@ -2,7 +2,7 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { InquiryForm } from '@/components/property/InquiryForm';
 import { PropertyMap } from '@/components/property/PropertyMap';
 import { SectionHeader } from '@/components/shared/SectionHeader';
-import { getCompanyInfo } from '@/lib/api';
+import { getCompanyInfo } from '@/services/company/company.service';
 import { buildWhatsAppUrl } from '@/lib/formatters';
 
 export const dynamic = 'force-dynamic';

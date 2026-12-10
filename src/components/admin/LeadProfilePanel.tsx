@@ -3,8 +3,8 @@
 import { Check, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { getPropertyUnits } from '@/lib/api';
 import { formatBdtCompact } from '@/lib/formatters';
+import { getPropertyUnits } from '@/services/properties/units-progress.service';
 import type { InquiryDetail, Property, PropertyUnit, UpdateInquiryStatusPayload } from '@/types';
 
 const INPUT_CLASS =
